@@ -1,0 +1,81 @@
+<?xml version="1.0"?>
+<launch>
+  <!--
+    Gazebo Noetic + RViz + robot thí nghiệm (mesh CAD).
+
+    roslaunch robot_thi_nghiem_description gazebo.launch
+    stage:=1|2|3 (mặc định 3 = đầy đủ sensor, giống bản trước)
+    Không RViz: use_rviz:=false
+    Chỉ xem, không lái: start_teleop:=false
+    Không mở cửa sổ Gazebo: gui:=false
+  -->
+  <arg name="stage" default="3" doc="1=CAD+caster, 2=+diff drive, 3=+lidar/camera"/>
+  <arg name="gui" default="true"/>
+  <arg name="paused" default="false"/>
+  <arg name="use_rviz" default="true"/>
+  <arg name="start_teleop" default="true"/>
+  <arg name="teleop_delay" default="8.0" doc="Chờ spawn mesh CAD xong rồi mới bật bàn phím"/>
+  <arg name="spawn_delay" default="3.0"/>
+  <arg name="max_vx" default="0.35"/>
+  <arg name="max_wz" default="1.2"/>
+  <arg name="x" default="0.0"/>
+  <arg name="y" default="0.0"/>
+  <!-- Đáy bánh thấp hơn gốc base_link đúng một bán kính. -->
+  <arg name="z" default="0.0325"/>
+  <arg name="yaw" default="0.0"/>
+
+  <arg name="urdf_file"
+       default="$(find robot_thi_nghiem_description)/urdf/robot_thi_nghiem_gazebo_stage$(arg stage).urdf"/>
+  <arg name="sdf_file"
+       default="$(find robot_thi_nghiem_description)/urdf/robot_thi_nghiem_gazebo_stage$(arg stage).sdf"/>
+  <arg name="rviz_config"
+       default="$(find robot_thi_nghiem_description)/rviz/stage$(arg stage).rviz"/>
+
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="world_name" value="$(find robot_thi_nghiem_description)/worlds/floor.world"/>
+    <arg name="paused" value="$(arg paused)"/>
+    <arg name="gui" value="$(arg gui)"/>
+    <arg name="use_sim_time" value="true"/>
+  </include>
+
+  <!-- URDF cho RViz / robot_state_publisher; SDF spawn Gazebo (màu CAD). -->
+  <param name="robot_description" textfile="$(arg urdf_file)"/>
+
+  <node pkg="gazebo_ros" type="spawn_model" name="spawn_robot_thi_nghiem" output="screen"
+        args="-sdf -model robot_thi_nghiem
+              -file $(arg sdf_file)
+              -x $(arg x) -y $(arg y) -z $(arg z) -R 0 -P 0 -Y $(arg yaw)"
+        launch-prefix="bash -c 'sleep $(arg spawn_delay); exec $0 $@'"/>
+
+  <!-- Stage 1: chưa có plugin Gazebo joint_state → ROS JSP (khớp = 0).
+       Stage 2/3: plugin libgazebo_ros_joint_state_publisher.so phát /joint_states —
+       KHÔNG chạy ROS JSP (tránh trùng). -->
+  <node if="$(eval int(arg('stage')) == 1)"
+        pkg="joint_state_publisher" type="joint_state_publisher"
+        name="joint_state_publisher" output="screen"/>
+
+  <node pkg="robot_state_publisher" type="robot_state_publisher" name="robot_state_publisher">
+    <param name="publish_frequency" value="50"/>
+  </node>
+
+  <node if="$(arg use_rviz)" pkg="rviz" type="rviz" name="rviz" output="screen"
+        args="-d $(arg rviz_config)"/>
+
+  <!-- Teleop chỉ hữu ích từ stage 2 (có /cmd_vel). -->
+  <node if="$(eval arg('start_teleop') == 'true' and int(arg('stage')) >= 2)"
+        pkg="teaching_robot_teleop" type="robot_keyboard_teleop.py"
+        name="robot_keyboard_teleop" output="screen"
+        launch-prefix="bash -c 'sleep $(arg teleop_delay); exec $0 $@'">
+    <param name="cmd_topic" value="/cmd_vel"/>
+    <param name="max_vx" value="$(arg max_vx)"/>
+    <param name="max_vy" value="0.0"/>
+    <param name="max_wz" value="$(arg max_wz)"/>
+    <param name="use_arrow_keys" value="true"/>
+    <param name="vx_forward" value="$(arg max_vx)"/>
+    <param name="vx_backward" value="$(arg max_vx)"/>
+    <param name="vy_left" value="0.0"/>
+    <param name="vy_right" value="0.0"/>
+    <param name="wz_ccw" value="$(arg max_wz)"/>
+    <param name="wz_cw" value="$(arg max_wz)"/>
+  </node>
+</launch>

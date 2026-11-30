@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>robot_thi_nghiem_description</name>
+  <version>0.1.0</version>
+  <description>Mô phỏng Gazebo Noetic cho khung robot thí nghiệm (mesh CAD + dẫn động vi sai).</description>
+  <maintainer email="maintainer@example.com">quyenanhpt</maintainer>
+  <license>BSD</license>
+
+  <buildtool_depend>catkin</buildtool_depend>
+  <exec_depend>gazebo_ros</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>rviz</exec_depend>
+  <exec_depend>teaching_robot_teleop</exec_depend>
+  <exec_depend>urdf</exec_depend>
+
+  <export>
+  </export>
+</package>

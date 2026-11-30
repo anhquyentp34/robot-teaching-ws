@@ -1,0 +1,82 @@
+<?xml version="1.0"?>
+<launch>
+  <!--
+    Robot 4 bánh omni — mô hình thật: x_omni4wd_description
+    Điều khiển: robot_keyboard_teleop (pynput — không cần focus terminal)
+
+    Một lệnh: Gazebo + spawn robot + ros_control + bàn phím (pynput).
+
+    roslaunch teaching_robot_gazebo omni4wd_keyboard.launch
+  -->
+  <arg name="gui" default="true"/>
+  <arg name="paused" default="false"/>
+  <arg name="use_rviz" default="false"/>
+  <arg name="start_teleop" default="true"/>
+  <arg name="teleop_delay" default="8.0" doc="Chờ spawn + ros_control rồi mới bật bàn phím"/>
+  <arg name="spawn_delay" default="3.0"/>
+  <arg name="x" default="0.0"/>
+  <arg name="y" default="0.0"/>
+  <arg name="z" default="0.095"/>
+  <arg name="yaw" default="0.0"/>
+  <arg name="R" default="0.2505"/>
+  <arg name="wheel_radius" default="0.0635"/>
+  <arg name="max_wheel_speed" default="50.0"/>
+  <arg name="cmd_vel_topic" default="/cmd_vel"/>
+  <arg name="max_vx" default="0.5"/>
+  <arg name="max_vy" default="0.5"/>
+  <arg name="max_wz" default="1.0"/>
+
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="world_name" value="$(find teaching_robot_gazebo)/worlds/teaching_floor.world"/>
+    <arg name="paused" value="$(arg paused)"/>
+    <arg name="gui" value="$(arg gui)"/>
+    <arg name="use_sim_time" value="true"/>
+  </include>
+
+  <param name="robot_description"
+         textfile="$(find x_omni4wd_description)/urdf/x_omni4wd_description.urdf"/>
+
+  <node pkg="gazebo_ros" type="spawn_model" name="spawn_omni" output="screen"
+        args="-urdf -model x_omni4wd_description -param robot_description
+              -x $(arg x) -y $(arg y) -z $(arg z) -R 0 -P 0 -Y $(arg yaw)"
+        launch-prefix="bash -c 'sleep $(arg spawn_delay); exec $0 $@'"/>
+
+  <rosparam file="$(find x_omni4wd_control)/config/controllers.yaml" command="load"/>
+  <node name="controller_spawner" pkg="controller_manager" type="spawner" respawn="false" output="screen"
+        ns="/x_omni4wd"
+        args="joint_state_controller
+              front_left_wheel_velocity_controller
+              rear_left_wheel_velocity_controller
+              rear_right_wheel_velocity_controller
+              front_right_wheel_velocity_controller"
+        launch-prefix="bash -c 'sleep 6; exec $0 $@'"/>
+
+  <node pkg="x_omni4wd_control" type="cmd_vel_to_omni_wheels.py" name="cmd_vel_to_omni_wheels" output="screen">
+    <remap from="cmd_vel" to="$(arg cmd_vel_topic)"/>
+    <param name="R" value="$(arg R)"/>
+    <param name="wheel_radius" value="$(arg wheel_radius)"/>
+    <param name="max_wheel_speed" value="$(arg max_wheel_speed)"/>
+  </node>
+
+  <node pkg="joint_state_publisher" type="joint_state_publisher" name="joint_state_publisher">
+    <param name="use_gui" value="false"/>
+    <param name="publish_default_positions" value="true"/>
+    <rosparam param="source_list">["/x_omni4wd/joint_states"]</rosparam>
+  </node>
+  <node pkg="robot_state_publisher" type="robot_state_publisher" name="robot_state_publisher">
+    <param name="publish_frequency" value="50"/>
+  </node>
+
+  <include file="$(find teaching_robot_gazebo)/launch/robot_keyboard_teleop.launch.xml">
+    <arg name="start_teleop" value="$(arg start_teleop)"/>
+    <arg name="teleop_delay" value="$(arg teleop_delay)"/>
+    <arg name="cmd_vel_topic" value="$(arg cmd_vel_topic)"/>
+    <arg name="max_vx" value="$(arg max_vx)"/>
+    <arg name="max_vy" value="$(arg max_vy)"/>
+    <arg name="max_wz" value="$(arg max_wz)"/>
+  </include>
+
+  <node if="$(arg use_rviz)" pkg="rviz" type="rviz" name="rviz"
+        args="-d $(find x_omni4wd_control)/rviz/urdf.rviz"/>
+
+</launch>

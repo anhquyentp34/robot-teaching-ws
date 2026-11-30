@@ -1,0 +1,99 @@
+<?xml version="1.0" ?>
+<sdf version="1.6">
+  <world name="robot_thi_nghiem_floor">
+    <include>
+      <uri>model://ground_plane</uri>
+    </include>
+    <include>
+      <uri>model://sun</uri>
+    </include>
+
+    <model name="grid_line_x">
+      <static>true</static>
+      <link name="link">
+        <visual name="v">
+          <pose>0 0 0.001 0 0 0</pose>
+          <geometry><plane><normal>0 0 1</normal><size>20 0.02</size></plane></geometry>
+          <material><ambient>0.3 0.3 0.3 1</ambient></material>
+        </visual>
+      </link>
+    </model>
+    <model name="grid_line_y">
+      <static>true</static>
+      <link name="link">
+        <visual name="v">
+          <pose>0 0 0.001 0 0 1.5708</pose>
+          <geometry><plane><normal>0 0 1</normal><size>20 0.02</size></plane></geometry>
+          <material><ambient>0.3 0.3 0.3 1</ambient></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Vật cản quanh quỹ đạo R=1 m: mọi tâm ≥ 1.6 m (lidar có đích quét). -->
+    <model name="obstacle_box_front">
+      <static>true</static>
+      <pose>2.60 0.00 0.25 0 0 0</pose>
+      <link name="link">
+        <collision name="c">
+          <geometry><box><size>0.3 0.4 0.5</size></box></geometry>
+        </collision>
+        <visual name="v">
+          <geometry><box><size>0.3 0.4 0.5</size></box></geometry>
+          <material><ambient>0.75 0.45 0.2 1</ambient><diffuse>0.85 0.55 0.25 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="obstacle_box_left">
+      <static>true</static>
+      <pose>0.00 1.90 0.2 0 0 0.3</pose>
+      <link name="link">
+        <collision name="c">
+          <geometry><box><size>0.25 0.25 0.4</size></box></geometry>
+        </collision>
+        <visual name="v">
+          <geometry><box><size>0.25 0.25 0.4</size></box></geometry>
+          <material><ambient>0.3 0.55 0.7 1</ambient><diffuse>0.35 0.6 0.75 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="obstacle_cylinder">
+      <static>true</static>
+      <pose>0.00 -1.90 0.3 0 0 0</pose>
+      <link name="link">
+        <collision name="c">
+          <geometry><cylinder><radius>0.15</radius><length>0.6</length></cylinder></geometry>
+        </collision>
+        <visual name="v">
+          <geometry><cylinder><radius>0.15</radius><length>0.6</length></cylinder></geometry>
+          <material><ambient>0.55 0.35 0.55 1</ambient><diffuse>0.65 0.4 0.65 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="obstacle_box_rear">
+      <static>true</static>
+      <pose>-1.90 0.00 0.15 0 0 -0.4</pose>
+      <link name="link">
+        <collision name="c">
+          <geometry><box><size>0.2 0.5 0.3</size></box></geometry>
+        </collision>
+        <visual name="v">
+          <geometry><box><size>0.2 0.5 0.3</size></box></geometry>
+          <material><ambient>0.4 0.65 0.35 1</ambient><diffuse>0.45 0.7 0.4 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <physics type="ode">
+      <max_step_size>0.001</max_step_size>
+      <real_time_update_rate>1000</real_time_update_rate>
+      <real_time_factor>1</real_time_factor>
+    </physics>
+    <gravity>0 0 -9.81</gravity>
+    <gui fullscreen='0'>
+      <camera name='user_camera'>
+        <!-- View demo video (lưu từ GUI 2026-11-30) -->
+        <pose>0.767611 -4.488311 2.696057 -0.000000 0.527643 1.572196</pose>
+      </camera>
+    </gui>
+  </world>
+</sdf>

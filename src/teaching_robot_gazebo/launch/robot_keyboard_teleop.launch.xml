@@ -1,0 +1,28 @@
+<!--
+  Fragment: node teleop chung (include từ các launch khác).
+-->
+<launch>
+  <arg name="start_teleop" default="true"/>
+  <arg name="teleop_delay" default="4.0"/>
+  <arg name="cmd_vel_topic" default="/cmd_vel"/>
+  <arg name="max_vx" default="0.5"/>
+  <arg name="max_vy" default="0.5"/>
+  <arg name="max_wz" default="1.0"/>
+  <arg name="node_name" default="robot_keyboard_teleop"/>
+
+  <node if="$(arg start_teleop)" pkg="teaching_robot_teleop" type="robot_keyboard_teleop.py"
+        name="$(arg node_name)" output="screen"
+        launch-prefix="bash -c 'sleep $(arg teleop_delay); exec $0 $@'">
+    <param name="cmd_topic" value="$(arg cmd_vel_topic)"/>
+    <param name="max_vx" value="$(arg max_vx)"/>
+    <param name="max_vy" value="$(arg max_vy)"/>
+    <param name="max_wz" value="$(arg max_wz)"/>
+    <param name="use_arrow_keys" value="true"/>
+    <param name="vx_forward" value="$(arg max_vx)"/>
+    <param name="vx_backward" value="$(arg max_vx)"/>
+    <param name="vy_left" value="$(arg max_vy)"/>
+    <param name="vy_right" value="$(arg max_vy)"/>
+    <param name="wz_ccw" value="$(arg max_wz)"/>
+    <param name="wz_cw" value="$(arg max_wz)"/>
+  </node>
+</launch>

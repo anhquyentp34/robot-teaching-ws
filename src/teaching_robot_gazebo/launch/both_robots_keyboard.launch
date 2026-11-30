@@ -1,0 +1,81 @@
+<?xml version="1.0"?>
+<launch>
+  <!--
+    Spawn CẢ HAI robot tuần tự + MỘT bàn phím /cmd_vel.
+    Sửa lỗi spawn đồng thời và thiếu param robot_description cho gazebo_ros_control.
+
+    roslaunch teaching_robot_gazebo both_robots_keyboard.launch
+  -->
+  <arg name="gui" default="true"/>
+  <arg name="paused" default="false"/>
+  <arg name="start_teleop" default="true"/>
+
+  <arg name="diff_spawn_delay" default="3.0"/>
+  <arg name="omni_spawn_delay" default="8.0"/>
+  <arg name="controller_spawn_delay" default="11.0"/>
+  <arg name="teleop_delay" default="13.0"/>
+  <arg name="cmd_vel_topic" default="/cmd_vel"/>
+
+  <arg name="diff_x" default="0.0"/>
+  <arg name="diff_y" default="-2.0"/>
+  <arg name="diff_z" default="0.0"/>
+  <arg name="omni_x" default="0.0"/>
+  <arg name="omni_y" default="2.0"/>
+  <arg name="omni_z" default="0.095"/>
+
+  <arg name="max_vx" default="0.5"/>
+  <arg name="max_vy" default="0.5"/>
+  <arg name="max_wz" default="1.0"/>
+  <arg name="R" default="0.2505"/>
+  <arg name="wheel_radius" default="0.0635"/>
+  <arg name="max_wheel_speed" default="50.0"/>
+
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="world_name" value="$(find teaching_robot_gazebo)/worlds/teaching_floor.world"/>
+    <arg name="paused" value="$(arg paused)"/>
+    <arg name="gui" value="$(arg gui)"/>
+    <arg name="use_sim_time" value="true"/>
+  </include>
+
+  <param name="diff_robot_description"
+         command="$(find xacro)/xacro '$(find robot_description)/urdf/robot.urdf.xacro' enable_lidar:=false"/>
+  <param name="omni_robot_description"
+         textfile="$(find x_omni4wd_description)/urdf/x_omni4wd_description.urdf"/>
+
+  <!-- Spawn tuần tự: mỗi lần copy URDF -> robot_description rồi spawn -->
+  <node pkg="teaching_robot_gazebo" type="spawn_urdf_delayed.py" name="spawn_diffbot" output="screen"
+        args="$(arg diff_spawn_delay) diff_robot_description diffbot_teaching
+              $(arg diff_x) $(arg diff_y) $(arg diff_z) 0"/>
+
+  <node pkg="teaching_robot_gazebo" type="spawn_urdf_delayed.py" name="spawn_omni" output="screen"
+        args="$(arg omni_spawn_delay) omni_robot_description omni4wd_teaching
+              $(arg omni_x) $(arg omni_y) $(arg omni_z) 0"/>
+
+  <rosparam file="$(find x_omni4wd_control)/config/controllers.yaml" command="load"/>
+  <node name="omni_controller_spawner" pkg="controller_manager" type="spawner" respawn="false" output="screen"
+        ns="/x_omni4wd"
+        args="joint_state_controller
+              front_left_wheel_velocity_controller
+              rear_left_wheel_velocity_controller
+              rear_right_wheel_velocity_controller
+              front_right_wheel_velocity_controller"
+        launch-prefix="bash -c 'sleep $(arg controller_spawn_delay); exec $0 $@'"/>
+
+  <node pkg="x_omni4wd_control" type="cmd_vel_to_omni_wheels.py" name="cmd_vel_to_omni_wheels" output="screen">
+    <remap from="cmd_vel" to="$(arg cmd_vel_topic)"/>
+    <param name="R" value="$(arg R)"/>
+    <param name="wheel_radius" value="$(arg wheel_radius)"/>
+    <param name="max_wheel_speed" value="$(arg max_wheel_speed)"/>
+  </node>
+
+  <include file="$(find teaching_robot_gazebo)/launch/robot_keyboard_teleop.launch.xml">
+    <arg name="start_teleop" value="$(arg start_teleop)"/>
+    <arg name="teleop_delay" value="$(arg teleop_delay)"/>
+    <arg name="cmd_vel_topic" value="$(arg cmd_vel_topic)"/>
+    <arg name="max_vx" value="$(arg max_vx)"/>
+    <arg name="max_vy" value="$(arg max_vy)"/>
+    <arg name="max_wz" value="$(arg max_wz)"/>
+    <arg name="node_name" value="dual_robot_keyboard_teleop"/>
+  </include>
+
+</launch>

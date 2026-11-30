@@ -1,0 +1,829 @@
+#!/usr/bin/env python3
+"""Dựng URDF + SDF Gazebo Noetic từ bản xuất CAD robot_thi_nghiem.urdf.
+
+URDF dùng cho RViz / robot_state_publisher.
+SDF dùng để spawn Gazebo, kèm ambient/diffuse khớp màu URDF (Gazebo bỏ
+màu URDF khi chuyển).
+
+--stage 1|2|3 (mặc định 3):
+  1 = CAD + caster (không diff drive, không sensor)
+  2 = + diff drive / odom TF
+  3 = + lidar C1 + camera D436  (== bản đầy đủ; ghi thêm tên cũ không _stage)
+"""
+
+import argparse
+import math
+import os
+import shutil
+import struct
+import subprocess
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+CAD = Path("~/robot_teaching_ws/robot_thi_nghiem_description/urdf/robot_thi_nghiem.urdf")
+PKG = Path("~/robot_teaching_ws/src/robot_thi_nghiem_description")
+OUT_URDF = PKG / "urdf" / "robot_thi_nghiem_gazebo.urdf"
+OUT_SDF = PKG / "urdf" / "robot_thi_nghiem_gazebo.sdf"
+MESH_DIR = (PKG / "meshes").resolve()
+
+WHEEL_RADIUS = 0.0325
+WHEEL_WIDTH = 0.016
+# Tâm hai bánh đo từ mesh, không phải gốc khớp (bánh lệch 2.6 mm theo Y).
+WHEEL_SEPARATION = 0.173
+FOOTPRINT_Z = WHEEL_RADIUS
+
+# Caster trước/sau (cấu tạo cơ khí đúng):
+#   base_link + đĩa 058 (FIXED)
+#     -swivel(Z, ma sát nhỏ)-> càng 094
+#       -wheel(Y, ma sát nhỏ)-> bánh 044+059 (FIXED với nhau; lốp cao su ma sát sàn)
+CASTER_RADIUS = 0.019
+CASTER_WIDTH = 0.016
+CASTER_WHEEL_X = 0.087
+CASTER_WHEEL_Z = -0.0130
+CASTER_SWIVEL_X = 0.068  # tâm đĩa 058 (đĩa dính base_link)
+CASTER_SWIVEL_Z = 0.0145
+CASTER_WHEEL_OFFSET_X = CASTER_WHEEL_X - CASTER_SWIVEL_X  # +0.019
+CASTER_WHEEL_OFFSET_Z = CASTER_WHEEL_Z - CASTER_SWIVEL_Z  # -0.0275
+CASTER_OUT = PKG / "meshes" / "casters"
+CASTER_WHEEL_SOURCES = ["base_link_044.stl", "base_link_059.stl"]  # lốp + lòng/vành
+CASTER_FORK_SOURCES = ["base_link_094.stl"]  # càng
+CASTER_DISK_KEEP_ON_BASE = ["base_link_058.stl"]  # đĩa ổ xoay FIXED trên thân
+CASTER_HIDE_FROM_BASE = set(CASTER_WHEEL_SOURCES + CASTER_FORK_SOURCES)
+
+# Cảm biến — vị trí gá: CHƯA CÓ STEP trên máy (tam_nen_tang_*/tang_*_v3/
+# tam_san_phu). Giữ số suy từ bbox mesh CAD; thay khi có STEP.
+#   - Lidar (trên cùng): đỉnh cột base_link_103 z≈0.280–0.311 → z=0.305
+#   - Camera D436 (tầng 4 / chân gá Hiệp): cụm mặt trước z≈0.225, x≈0.040
+#     (base_link_086/031/130)
+LIDAR_XYZ = (0.0, 0.0, 0.305)  # giữ (chưa STEP); cũ = mới
+# RPLIDAR C1 (C1M1-R2): slamtec.com/en/c1/spec + datasheet C1 v1.0
+LIDAR_MASS = 0.11  # kg (Slamtec)
+LIDAR_BASE_XY = 0.0556  # m, thân 55.6×55.6
+LIDAR_HEIGHT = 0.0413  # m
+LIDAR_SAMPLES = 500  # 5 kHz / 10 Hz → 0.72°
+LIDAR_MIN_ANGLE = 0.0
+LIDAR_MAX_ANGLE = 2.0 * math.pi
+LIDAR_MIN_RANGE = 0.05  # m (trắng 70%)
+LIDAR_MAX_RANGE = 12.0  # m; Gazebo không mô phỏng phản xạ → vật đen vẫn tới 12 m
+LIDAR_RANGE_RESOL = 0.015  # m
+LIDAR_UPDATE_RATE = 10.0  # Hz typical
+# ±30 mm = sai số cực đại (datasheet). Lấy stddev = 15 mm ≈ nửa biên độ max
+# (xấp xỉ 2σ nếu biên coi như ~95%); không phải phân bố đo được trong sim.
+LIDAR_NOISE_STDDEV = 0.015
+
+CAMERA_XYZ = (0.040, 0.0, 0.225)  # giữ (chưa STEP); cũ = mới
+# Intel RealSense D436 — realsenseai.com/products/d436 + trang bán hàng
+CAMERA_SIZE = (0.025, 0.090, 0.025)  # sâu×ngang×cao; cạnh dài theo Y robot
+CAMERA_MASS = 0.075  # kg giả định (hãng chưa công bố khối lượng D436)
+CAMERA_UPDATE_RATE = 30.0
+# Depth FOV ngang 87°; plugin openni chỉ 1 FOV chung — RGB thật 90°×65° không mô
+# riêng. 640×480 (không 848×480/1280) để laptop render mượt khi quay demo.
+CAMERA_HFOV = 1.5184  # 87° depth
+CAMERA_WIDTH = 640
+CAMERA_HEIGHT = 480
+CAMERA_NEAR = 0.28  # Min-Z ~0.28 m (bán hàng); datasheet cũng ghi ~0.2 m
+CAMERA_FAR = 3.0  # tầm lý tưởng tới 3 m; không có max chính thức
+
+# Khối lượng thân CAD gốc (trước khi tách caster); CoM sẽ cập nhật khi gắn sensor.
+BASE_MASS = 2.5
+BASE_COM = (0.0, 0.0, 0.12)
+BASE_IXX, BASE_IYY, BASE_IZZ = 0.0324, 0.0333, 0.0175
+
+
+def indent(elem, level=0):
+    pad = "\n" + level * "  "
+    if len(elem):
+        if not elem.text or not elem.text.strip():
+            elem.text = pad + "  "
+        for child in elem:
+            indent(child, level + 1)
+        if not child.tail or not child.tail.strip():
+            child.tail = pad
+    if level and (not elem.tail or not elem.tail.strip()):
+        elem.tail = pad
+
+
+def inertial(mass, ixx, iyy, izz, xyz="0 0 0"):
+    el = ET.Element("inertial")
+    origin = ET.SubElement(el, "origin", xyz=xyz, rpy="0 0 0")
+    ET.SubElement(el, "mass", value=f"{mass:.8g}")
+    ET.SubElement(
+        el,
+        "inertia",
+        ixx=f"{ixx:.8g}",
+        ixy="0",
+        ixz="0",
+        iyy=f"{iyy:.8g}",
+        iyz="0",
+        izz=f"{izz:.8g}",
+    )
+    del origin
+    return el
+
+
+def add_box(link, xyz, size):
+    # Không đặt name: Gazebo 11 bỏ ma sát nếu collision có thuộc tính name.
+    col = ET.SubElement(link, "collision")
+    ET.SubElement(col, "origin", xyz=xyz, rpy="0 0 0")
+    box = ET.SubElement(ET.SubElement(col, "geometry"), "box")
+    box.set("size", size)
+
+
+def add_wheel_cylinder(link):
+    col = ET.SubElement(link, "collision")
+    ET.SubElement(col, "origin", xyz="0 0 0", rpy="1.57079632679 0 0")
+    cyl = ET.SubElement(ET.SubElement(col, "geometry"), "cylinder")
+    cyl.set("radius", f"{WHEEL_RADIUS:.4f}")
+    cyl.set("length", f"{WHEEL_WIDTH:.4f}")
+
+
+def _read_binary_stl(path):
+    data = path.read_bytes()
+    ntri = struct.unpack_from("<I", data, 80)[0]
+    tris = []
+    for i in range(ntri):
+        off = 84 + i * 50
+        nrm = struct.unpack_from("<fff", data, off)
+        v1 = struct.unpack_from("<fff", data, off + 12)
+        v2 = struct.unpack_from("<fff", data, off + 24)
+        v3 = struct.unpack_from("<fff", data, off + 36)
+        attr = struct.unpack_from("<H", data, off + 48)[0]
+        tris.append((nrm, v1, v2, v3, attr))
+    return data[:80], tris
+
+
+def _write_binary_stl(path, header80, tris):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    out = bytearray(header80[:80].ljust(80, b"\0"))
+    out += struct.pack("<I", len(tris))
+    for nrm, v1, v2, v3, attr in tris:
+        out += struct.pack("<fff", *nrm)
+        out += struct.pack("<fff", *v1)
+        out += struct.pack("<fff", *v2)
+        out += struct.pack("<fff", *v3)
+        out += struct.pack("<H", attr)
+    path.write_bytes(out)
+
+
+def _xform_point(x, y, z, origin, yaw):
+    """Đưa điểm (mm) từ frame base về frame link (origin mét, yaw rad)."""
+    # STL đang ở mm; origin/caster constants ở mét.
+    px, py, pz = x * 0.001 - origin[0], y * 0.001 - origin[1], z * 0.001 - origin[2]
+    c, s = math.cos(-yaw), math.sin(-yaw)
+    rx = c * px - s * py
+    ry = s * px + c * py
+    return rx * 1000.0, ry * 1000.0, pz * 1000.0
+
+
+def _xform_normal(nx, ny, nz, yaw):
+    c, s = math.cos(-yaw), math.sin(-yaw)
+    return c * nx - s * ny, s * nx + c * ny, nz
+
+
+def split_caster_mesh(src_name, side, origin_m, yaw, x_min_mm, x_max_mm, out_name):
+    """Tách một phía mesh CAD, đưa về gốc link caster (mm giữ nguyên scale STL)."""
+    header, tris = _read_binary_stl(MESH_DIR / src_name)
+    kept = []
+    for nrm, v1, v2, v3, attr in tris:
+        cx = (v1[0] + v2[0] + v3[0]) / 3.0
+        if not (x_min_mm <= cx <= x_max_mm):
+            continue
+        if side == "front" and cx <= 0:
+            continue
+        if side == "rear" and cx >= 0:
+            continue
+        n2 = _xform_normal(*nrm, yaw)
+        p1 = _xform_point(*v1, origin_m, yaw)
+        p2 = _xform_point(*v2, origin_m, yaw)
+        p3 = _xform_point(*v3, origin_m, yaw)
+        kept.append((n2, p1, p2, p3, attr))
+    out = CASTER_OUT / out_name
+    _write_binary_stl(out, header, kept)
+    return out, len(kept)
+
+
+def prepare_caster_meshes():
+    """Sinh mesh caster trước/sau trong frame link tương ứng.
+
+    Đĩa 058 không tách: giữ nguyên trên base_link (thân + đĩa = một).
+    """
+    CASTER_OUT.mkdir(parents=True, exist_ok=True)
+    # Xóa mesh caster cũ (kể cả bản từng tách nhầm đĩa 058).
+    for old in CASTER_OUT.glob("*.stl"):
+        old.unlink()
+
+    specs = []
+    for side, sign, yaw in (
+        ("front", 1.0, 0.0),
+        ("rear", -1.0, math.pi),
+    ):
+        wheel_origin = (sign * CASTER_WHEEL_X, 0.0, CASTER_WHEEL_Z)
+        # Gốc khớp càng trùng tâm đĩa 058 trên base_link.
+        swivel_origin = (sign * CASTER_SWIVEL_X, 0.0, CASTER_SWIVEL_Z)
+        tip_min, tip_max = (50.0, 120.0) if sign > 0 else (-120.0, -50.0)
+
+        for src in CASTER_WHEEL_SOURCES:
+            out_name = f"{side}_wheel_from_{Path(src).stem}.stl"
+            path, n = split_caster_mesh(src, side, wheel_origin, yaw, tip_min, tip_max, out_name)
+            specs.append(("wheel", side, src, path.name, n))
+
+        for src in CASTER_FORK_SOURCES:
+            out_name = f"{side}_fork_from_{Path(src).stem}.stl"
+            path, n = split_caster_mesh(src, side, swivel_origin, yaw, tip_min, tip_max, out_name)
+            specs.append(("fork", side, src, path.name, n))
+    return specs
+
+
+def add_mesh_visual(link, filename, rgba, scale="0.001 0.001 0.001"):
+    vis = ET.SubElement(link, "visual")
+    mesh = ET.SubElement(ET.SubElement(vis, "geometry"), "mesh")
+    mesh.set("filename", f"package://robot_thi_nghiem_description/meshes/casters/{filename}")
+    mesh.set("scale", scale)
+    mat = ET.SubElement(vis, "material", name=Path(filename).stem)
+    ET.SubElement(mat, "color", rgba=rgba)
+
+
+def add_caster_collision(link):
+    col = ET.SubElement(link, "collision")
+    ET.SubElement(col, "origin", xyz="0 0 0", rpy="1.57079632679 0 0")
+    cyl = ET.SubElement(ET.SubElement(col, "geometry"), "cylinder")
+    cyl.set("radius", f"{CASTER_RADIUS:.4f}")
+    cyl.set("length", f"{CASTER_WIDTH:.4f}")
+
+
+def hide_caster_meshes_from_base(base_link, colors):
+    """Gỡ visual CAD caster khỏi base để không bị đôi khi càng xoay."""
+    removed = []
+    for vis in list(base_link.findall("visual")):
+        mesh = vis.find("geometry/mesh")
+        if mesh is None:
+            continue
+        name = Path(mesh.get("filename")).name
+        if name in CASTER_HIDE_FROM_BASE:
+            col = vis.find("material/color")
+            if col is not None and col.get("rgba"):
+                colors[name] = col.get("rgba").strip()
+            base_link.remove(vis)
+            removed.append(name)
+    return removed
+
+
+def add_caster_assembly(robot, prefix, sign, colors):
+    """Caster đúng cơ khí CAD.
+
+    base_link (+ đĩa 058 FIXED)
+      --swivel(Z)--> càng 094
+        --wheel(Y)--> bánh 044+059 (lốp cao su + lòng/vành FIXED)
+    """
+    side = "front" if sign > 0 else "rear"
+    yaw = 0.0 if sign > 0 else math.pi
+    swivel_x = sign * CASTER_SWIVEL_X
+
+    fork_link_name = f"{prefix}_fork_link"
+    wheel_link_name = f"{prefix}_wheel_link"
+
+    fork = ET.SubElement(robot, "link", name=fork_link_name)
+    fork.append(inertial(0.03, 2e-5, 2e-5, 2e-5))
+    for src in CASTER_FORK_SOURCES:
+        fname = f"{side}_fork_from_{Path(src).stem}.stl"
+        rgba = colors.get(src, "0.55 0.55 0.58 1")
+        add_mesh_visual(fork, fname, rgba)
+
+    # Càng quay quanh trục đứng của đĩa 058 (đĩa dính base).
+    swivel_joint = ET.SubElement(robot, "joint", name=f"{prefix}_swivel_joint", type="continuous")
+    ET.SubElement(swivel_joint, "parent", link="base_link")
+    ET.SubElement(swivel_joint, "child", link=fork_link_name)
+    ET.SubElement(
+        swivel_joint,
+        "origin",
+        xyz=f"{swivel_x:.4f} 0 {CASTER_SWIVEL_Z:.4f}",
+        rpy=f"0 0 {yaw:.8f}",
+    )
+    ET.SubElement(swivel_joint, "axis", xyz="0 0 1")
+    ET.SubElement(swivel_joint, "dynamics", damping="0.001", friction="0.0")
+
+    # E4: mass 0.15 kg; Ixx=Izz=m(3r²+w²)/12, Iyy=½ m r² (trụ quanh trục bánh).
+    mass = 0.15
+    r, w = CASTER_RADIUS, CASTER_WIDTH
+    ixx = (1.0 / 12.0) * mass * (3 * r * r + w * w)
+    iyy = 0.5 * mass * r * r
+
+    wheel = ET.SubElement(robot, "link", name=wheel_link_name)
+    wheel.append(inertial(mass, ixx, iyy, ixx))
+    add_caster_collision(wheel)
+    for src in CASTER_WHEEL_SOURCES:
+        fname = f"{side}_wheel_from_{Path(src).stem}.stl"
+        rgba = colors.get(src, "0.12 0.12 0.14 1")
+        add_mesh_visual(wheel, fname, rgba)
+
+    # Lòng bánh quay quanh trục bánh của càng; lốp FIXED với lòng (cùng link).
+    wheel_joint = ET.SubElement(robot, "joint", name=f"{prefix}_wheel_joint", type="continuous")
+    ET.SubElement(wheel_joint, "parent", link=fork_link_name)
+    ET.SubElement(wheel_joint, "child", link=wheel_link_name)
+    ET.SubElement(
+        wheel_joint,
+        "origin",
+        xyz=f"{CASTER_WHEEL_OFFSET_X:.4f} 0 {CASTER_WHEEL_OFFSET_Z:.4f}",
+        rpy="0 0 0",
+    )
+    ET.SubElement(wheel_joint, "axis", xyz="0 1 0")
+    ET.SubElement(wheel_joint, "dynamics", damping="0.001", friction="0.0")
+
+    return wheel_link_name
+
+
+def absorb_fixed_children(robot, parent_name):
+    """Gộp mesh của mọi khớp cố định vào link cha.
+
+    Gazebo gộp khớp cố định rồi bỏ ma sát trên collision bị đổi tên.
+    Không còn khớp cố định thì tham số tiếp xúc được giữ lại.
+    """
+    parent = next(link for link in robot.findall("link") if link.get("name") == parent_name)
+    pending = True
+    while pending:
+        pending = False
+        for joint in list(robot.findall("joint")):
+            if joint.get("type") != "fixed":
+                continue
+            if joint.find("parent").get("link") != parent_name:
+                continue
+            child_name = joint.find("child").get("link")
+            child = next(link for link in robot.findall("link") if link.get("name") == child_name)
+            for visual in list(child.findall("visual")):
+                parent.append(visual)
+            robot.remove(joint)
+            robot.remove(child)
+            pending = True
+
+
+def gazebo_mu(robot, link, mu1, mu2, kp, kd, fdir1=None, max_vel=None, min_depth="0.001"):
+    gazebo = ET.SubElement(robot, "gazebo", reference=link)
+    for tag, value in (
+        ("mu1", mu1),
+        ("mu2", mu2),
+        ("kp", kp),
+        ("kd", kd),
+        ("minDepth", min_depth),
+    ):
+        el = ET.SubElement(gazebo, tag)
+        el.text = value
+    if max_vel is not None:
+        el = ET.SubElement(gazebo, "maxVel")
+        el.text = max_vel
+    # fdir1="" tắt hướng; fdir1=None + *wheel_link → mặc định "1 0 0".
+    if fdir1:
+        fdir = ET.SubElement(gazebo, "fdir1")
+        fdir.text = fdir1
+    elif fdir1 is None and link.endswith("wheel_link"):
+        fdir = ET.SubElement(gazebo, "fdir1")
+        fdir.text = "1 0 0"
+
+
+def mesh_colors(robot):
+    """map basename mesh -> rgba (chuỗi như trong URDF)."""
+    colors = {}
+    for visual in robot.iter("visual"):
+        mesh = visual.find("geometry/mesh")
+        color = visual.find("material/color")
+        if mesh is None or color is None:
+            continue
+        rgba = (color.get("rgba") or "").strip()
+        if not rgba:
+            continue
+        name = Path(mesh.get("filename")).name
+        colors[name] = rgba
+        # Cho mesh caster tách: map cả tên nguồn gốc nếu có trong tên file.
+        for src in CASTER_HIDE_FROM_BASE:
+            stem = Path(src).stem
+            if stem in name:
+                colors[src] = rgba
+    return colors
+
+
+def cylinder_inertia(mass, radius, height):
+    """Ixx=Iyy=m(3r²+h²)/12, Izz=½ m r² (trục Z)."""
+    ixx = (1.0 / 12.0) * mass * (3.0 * radius * radius + height * height)
+    izz = 0.5 * mass * radius * radius
+    return ixx, ixx, izz
+
+
+def box_inertia(mass, sx, sy, sz):
+    ixx = (1.0 / 12.0) * mass * (sy * sy + sz * sz)
+    iyy = (1.0 / 12.0) * mass * (sx * sx + sz * sz)
+    izz = (1.0 / 12.0) * mass * (sx * sx + sy * sy)
+    return ixx, iyy, izz
+
+
+def combined_com(parts):
+    """parts: list of (mass, x, y, z). Trả (M, cx, cy, cz)."""
+    m_tot = sum(p[0] for p in parts)
+    if m_tot <= 0:
+        return 0.0, 0.0, 0.0, 0.0
+    cx = sum(p[0] * p[1] for p in parts) / m_tot
+    cy = sum(p[0] * p[2] for p in parts) / m_tot
+    cz = sum(p[0] * p[3] for p in parts) / m_tot
+    return m_tot, cx, cy, cz
+
+
+def add_lidar(robot):
+    """Frame + ray CPU → /scan. Hình dáng lấy từ mesh CAD trên base_link — không thêm visual trùng.
+
+    Nguồn thông số ray: slamtec.com/en/c1/spec, datasheet C1 v1.0.
+    """
+    # Inertia xấp xỉ khối hộp bao 55.6×55.6×41.3 mm (khối lượng vẫn trên lidar_link).
+    ixx, iyy, izz = box_inertia(LIDAR_MASS, LIDAR_BASE_XY, LIDAR_BASE_XY, LIDAR_HEIGHT)
+    link = ET.SubElement(robot, "link", name="lidar_link")
+    link.append(inertial(LIDAR_MASS, ixx, iyy, izz))
+    # Không gắn box/cylinder: CAD URDF đã có mesh lidar trong base_link_*.
+
+    joint = ET.SubElement(robot, "joint", name="lidar_joint", type="fixed")
+    ET.SubElement(joint, "parent", link="base_link")
+    ET.SubElement(joint, "child", link="lidar_link")
+    ET.SubElement(
+        joint,
+        "origin",
+        xyz=f"{LIDAR_XYZ[0]:.4f} {LIDAR_XYZ[1]:.4f} {LIDAR_XYZ[2]:.4f}",
+        rpy="0 0 0",
+    )
+
+    gazebo = ET.SubElement(robot, "gazebo", reference="lidar_link")
+    sensor = ET.SubElement(gazebo, "sensor", type="ray", name="lidar_sensor")
+    ET.SubElement(sensor, "pose").text = "0 0 0 0 0 0"
+    ET.SubElement(sensor, "visualize").text = "true"
+    ET.SubElement(sensor, "update_rate").text = f"{LIDAR_UPDATE_RATE:.1f}"
+    ray = ET.SubElement(sensor, "ray")
+    scan = ET.SubElement(ray, "scan")
+    horiz = ET.SubElement(scan, "horizontal")
+    ET.SubElement(horiz, "samples").text = str(LIDAR_SAMPLES)
+    ET.SubElement(horiz, "resolution").text = "1"
+    ET.SubElement(horiz, "min_angle").text = f"{LIDAR_MIN_ANGLE:.8f}"
+    ET.SubElement(horiz, "max_angle").text = f"{LIDAR_MAX_ANGLE:.8f}"
+    # Một mặt phẳng ngang; bỏ qua pitch 0–1.5° của C1 thật.
+    rng = ET.SubElement(ray, "range")
+    ET.SubElement(rng, "min").text = f"{LIDAR_MIN_RANGE}"
+    ET.SubElement(rng, "max").text = f"{LIDAR_MAX_RANGE}"
+    ET.SubElement(rng, "resolution").text = f"{LIDAR_RANGE_RESOL}"
+    noise = ET.SubElement(ray, "noise")
+    ET.SubElement(noise, "type").text = "gaussian"
+    ET.SubElement(noise, "mean").text = "0.0"
+    ET.SubElement(noise, "stddev").text = f"{LIDAR_NOISE_STDDEV}"
+    plugin = ET.SubElement(
+        sensor,
+        "plugin",
+        name="gazebo_ros_lidar",
+        filename="libgazebo_ros_laser.so",
+    )
+    ET.SubElement(plugin, "topicName").text = "/scan"
+    ET.SubElement(plugin, "frameName").text = "lidar_link"
+    return LIDAR_XYZ
+
+
+def add_camera(robot):
+    """RealSense D436: frame + optical + depth plugin. Hình CAD đã có trên base — không visual trùng."""
+    sx, sy, sz = CAMERA_SIZE
+    ixx, iyy, izz = box_inertia(CAMERA_MASS, sx, sy, sz)
+    cam = ET.SubElement(robot, "link", name="camera_link")
+    cam.append(inertial(CAMERA_MASS, ixx, iyy, izz))
+    # Không gắn hộp minh họa: mesh camera đã nằm trong CAD base_link_*.
+
+    joint = ET.SubElement(robot, "joint", name="camera_joint", type="fixed")
+    ET.SubElement(joint, "parent", link="base_link")
+    ET.SubElement(joint, "child", link="camera_link")
+    ET.SubElement(
+        joint,
+        "origin",
+        xyz=f"{CAMERA_XYZ[0]:.4f} {CAMERA_XYZ[1]:.4f} {CAMERA_XYZ[2]:.4f}",
+        rpy="0 0 0",
+    )
+
+    opt = ET.SubElement(robot, "link", name="camera_optical_link")
+    opt.append(inertial(1e-4, 1e-8, 1e-8, 1e-8))
+    opt_joint = ET.SubElement(robot, "joint", name="camera_optical_joint", type="fixed")
+    ET.SubElement(opt_joint, "parent", link="camera_link")
+    ET.SubElement(opt_joint, "child", link="camera_optical_link")
+    # Optical: z phía trước, x phải, y xuống — rpy = (-π/2, 0, -π/2)
+    ET.SubElement(
+        opt_joint,
+        "origin",
+        xyz="0 0 0",
+        rpy=f"{-math.pi / 2:.8f} 0 {-math.pi / 2:.8f}",
+    )
+
+    gazebo = ET.SubElement(robot, "gazebo", reference="camera_link")
+    sensor = ET.SubElement(gazebo, "sensor", type="depth", name="camera_depth")
+    ET.SubElement(sensor, "always_on").text = "true"
+    ET.SubElement(sensor, "update_rate").text = f"{CAMERA_UPDATE_RATE:.1f}"
+    ET.SubElement(sensor, "visualize").text = "true"
+    cam_el = ET.SubElement(sensor, "camera")
+    ET.SubElement(cam_el, "horizontal_fov").text = f"{CAMERA_HFOV}"
+    img = ET.SubElement(cam_el, "image")
+    ET.SubElement(img, "width").text = str(CAMERA_WIDTH)
+    ET.SubElement(img, "height").text = str(CAMERA_HEIGHT)
+    ET.SubElement(img, "format").text = "R8G8B8"
+    clip = ET.SubElement(cam_el, "clip")
+    ET.SubElement(clip, "near").text = f"{CAMERA_NEAR}"
+    ET.SubElement(clip, "far").text = f"{CAMERA_FAR}"
+    plugin = ET.SubElement(
+        sensor,
+        "plugin",
+        name="camera_controller",
+        filename="libgazebo_ros_openni_kinect.so",
+    )
+    ET.SubElement(plugin, "alwaysOn").text = "true"
+    ET.SubElement(plugin, "updateRate").text = f"{CAMERA_UPDATE_RATE:.1f}"
+    ET.SubElement(plugin, "cameraName").text = "camera"
+    ET.SubElement(plugin, "imageTopicName").text = "rgb/image_raw"
+    ET.SubElement(plugin, "cameraInfoTopicName").text = "rgb/camera_info"
+    ET.SubElement(plugin, "depthImageTopicName").text = "depth/image_raw"
+    ET.SubElement(plugin, "depthImageCameraInfoTopicName").text = "depth/camera_info"
+    ET.SubElement(plugin, "pointCloudTopicName").text = "depth/points"
+    ET.SubElement(plugin, "frameName").text = "camera_optical_link"
+    ET.SubElement(plugin, "pointCloudCutoff").text = f"{CAMERA_NEAR}"
+    ET.SubElement(plugin, "pointCloudCutoffMax").text = f"{CAMERA_FAR}"
+    ET.SubElement(plugin, "hackBaseline").text = "0.05"
+    ET.SubElement(plugin, "distortionK1").text = "0.0"
+    ET.SubElement(plugin, "distortionK2").text = "0.0"
+    ET.SubElement(plugin, "distortionK3").text = "0.0"
+    ET.SubElement(plugin, "distortionT1").text = "0.0"
+    ET.SubElement(plugin, "distortionT2").text = "0.0"
+    return CAMERA_XYZ
+
+
+def write_colored_sdf(urdf_path, colors, sdf_path):
+    """gz sdf -p rồi gắn ambient/diffuse theo màu URDF."""
+    env = os.environ.copy()
+    # Một số cài đặt cần source setup; gọi trực tiếp nếu có trong PATH.
+    result = subprocess.run(
+        ["gz", "sdf", "-p", str(urdf_path)],
+        check=True,
+        capture_output=True,
+        text=True,
+        env=env,
+    )
+    sdf_root = ET.fromstring(result.stdout)
+    if sdf_root.tag != "sdf":
+        wrap = ET.Element("sdf", version="1.6")
+        wrap.append(sdf_root)
+        sdf_root = wrap
+
+    def paint(visual, rgba):
+        for old in list(visual.findall("material")):
+            visual.remove(old)
+        mat = ET.SubElement(visual, "material")
+        ET.SubElement(mat, "ambient").text = rgba
+        ET.SubElement(mat, "diffuse").text = rgba
+        ET.SubElement(mat, "specular").text = "0.1 0.1 0.1 1"
+        ET.SubElement(mat, "emissive").text = "0 0 0 1"
+
+    colored = 0
+    missing = []
+    for visual in sdf_root.iter("visual"):
+        uri_el = visual.find("geometry/mesh/uri")
+        if uri_el is not None and (uri_el.text or "").strip():
+            basename = Path(uri_el.text.strip()).name
+            rgba = colors.get(basename)
+            if rgba is None:
+                missing.append(basename)
+                rgba = "0.7 0.7 0.7 1"
+            # Mesh thường hoặc mesh caster đã tách.
+            if "casters/" in (uri_el.text or "") or basename.startswith(("front_", "rear_")):
+                uri_el.text = f"file://{CASTER_OUT / basename}"
+            else:
+                uri_el.text = f"file://{MESH_DIR / basename}"
+            paint(visual, rgba)
+            colored += 1
+            continue
+
+    indent(sdf_root)
+    sdf_path.write_text(
+        "<?xml version='1.0'?>\n" + ET.tostring(sdf_root, encoding="unicode") + "\n",
+        encoding="utf-8",
+    )
+    print(f"wrote {sdf_path} ({sdf_path.stat().st_size} bytes), colored visuals={colored}")
+    if missing:
+        print(f"warning: {len(missing)} mesh không có màu URDF, dùng xám")
+
+
+def build_stage(stage: int):
+    if stage not in (1, 2, 3):
+        raise SystemExit(f"--stage phải là 1|2|3, nhận {stage}")
+
+    robot_in = ET.parse(CAD).getroot()
+    for link in robot_in.findall("link"):
+        name = link.get("name")
+        if name == "base_link":
+            link.append(
+                inertial(
+                    BASE_MASS,
+                    BASE_IXX,
+                    BASE_IYY,
+                    BASE_IZZ,
+                    f"{BASE_COM[0]:.4f} {BASE_COM[1]:.4f} {BASE_COM[2]:.4f}",
+                )
+            )
+        elif name in ("left_wheel_link", "right_wheel_link"):
+            link.append(inertial(0.12, 3.43e-5, 6.34e-5, 3.43e-5))
+            add_wheel_cylinder(link)
+    absorb_fixed_children(robot_in, "left_wheel_link")
+    absorb_fixed_children(robot_in, "right_wheel_link")
+    absorb_fixed_children(robot_in, "base_link")
+
+    base = next(link for link in robot_in.findall("link") if link.get("name") == "base_link")
+    # Hộp thân nằm trên mặt đất; đáy bánh chủ/caster ở z = -0.0325.
+    add_box(base, "0 0 0.15", "0.16 0.14 0.26")
+
+    # Màu CAD trước khi gỡ mesh caster khỏi base.
+    colors = mesh_colors(robot_in)
+    removed = hide_caster_meshes_from_base(base, colors)
+    # Đĩa 058 phải còn trên base_link — thân và đĩa là một.
+    base_meshes = {
+        Path(m.get("filename")).name
+        for m in base.iter("mesh")
+        if m.get("filename")
+    }
+    for disk in CASTER_DISK_KEEP_ON_BASE:
+        if disk not in base_meshes:
+            raise SystemExit(f"đĩa {disk} phải nằm trên base_link (thân+đĩa làm một)")
+
+    specs = prepare_caster_meshes()
+    print(f"caster meshes prepared: {len(specs)} parts; removed from base: {sorted(set(removed))}")
+    print(f"disk kept on base_link: {CASTER_DISK_KEEP_ON_BASE}")
+
+    front_wheel = add_caster_assembly(robot_in, "front_caster", 1.0, colors)
+    rear_wheel = add_caster_assembly(robot_in, "rear_caster", -1.0, colors)
+
+    robot_in.insert(0, ET.Comment(
+        " Caster: base_link đã gồm đĩa 058 (một khối); càng 094 quay Z; bánh 044+059 quay Y. "
+    ))
+
+    fixed = [j.get("name") for j in robot_in.findall("joint") if j.get("type") == "fixed"]
+    if fixed:
+        raise SystemExit(f"còn khớp cố định (trước khi gắn sensor): {fixed}")
+
+    # Sensor (stage ≥ 3): fixed joints — sau absorb CAD; không gộp vào base.
+    if stage >= 3:
+        add_lidar(robot_in)
+        add_camera(robot_in)
+
+    com_parts = [
+        (BASE_MASS, *BASE_COM),
+        (0.12, 0.0, 0.0839, 0.0),
+        (0.12, 0.0, -0.0839, 0.0),
+        (0.03, CASTER_SWIVEL_X, 0.0, CASTER_SWIVEL_Z),
+        (0.03, -CASTER_SWIVEL_X, 0.0, CASTER_SWIVEL_Z),
+        (0.15, CASTER_WHEEL_X, 0.0, CASTER_WHEEL_Z),
+        (0.15, -CASTER_WHEEL_X, 0.0, CASTER_WHEEL_Z),
+    ]
+    if stage >= 3:
+        com_parts.extend(
+            [
+                (LIDAR_MASS, *LIDAR_XYZ),
+                (CAMERA_MASS, *CAMERA_XYZ),
+                (1e-4, *CAMERA_XYZ),
+            ]
+        )
+        print(
+            f"sensors: lidar@{LIDAR_XYZ} camera@{CAMERA_XYZ} "
+            f"(suy bbox CAD, cần đối chiếu STEP)"
+        )
+    else:
+        print(f"stage {stage}: không gắn lidar/camera")
+
+    m_tot, cx, cy, cz = combined_com(com_parts)
+    print(
+        f"CoM (stage {stage}): M={m_tot:.4f} kg, xyz=({cx:.4f}, {cy:.4f}, {cz:.4f}) m"
+    )
+
+    # Thân không ma sát mặt đất. Bánh chủ bám mạnh; caster lăn/xoay tự do.
+    # E4: không đổi mu/kp/kd/mass/fdir1 theo stage.
+    gazebo_mu(robot_in, "base_link", "0.01", "0.01", "1000000.0", "10.0")
+    gazebo_mu(robot_in, "left_wheel_link", "100.0", "100.0", "1000000.0", "100.0")
+    gazebo_mu(robot_in, "right_wheel_link", "100.0", "100.0", "1000000.0", "100.0")
+    gazebo_mu(
+        robot_in,
+        front_wheel,
+        "1.0",
+        "1.0",
+        "100000.0",
+        "250.0",
+        fdir1="",
+        max_vel="0.1",
+        min_depth="0.0005",
+    )
+    gazebo_mu(
+        robot_in,
+        rear_wheel,
+        "1.0",
+        "1.0",
+        "100000.0",
+        "250.0",
+        fdir1="",
+        max_vel="0.1",
+        min_depth="0.0005",
+    )
+
+    # Stage ≥ 2: Gazebo phát /joint_states (một nguồn). Stage 1: không gắn plugin này —
+    # launch chạy ROS joint_state_publisher (tránh thiếu /joint_states khi chưa có
+    # diff drive; tránh trùng với plugin ở stage 2/3).
+    if stage >= 2:
+        jsp_host = ET.SubElement(robot_in, "gazebo")
+        jsp = ET.SubElement(
+            jsp_host,
+            "plugin",
+            filename="libgazebo_ros_joint_state_publisher.so",
+            name="joint_state_publisher",
+        )
+        ET.SubElement(jsp, "updateRate").text = "50"
+        ET.SubElement(jsp, "jointName").text = (
+            "left_wheel_joint, right_wheel_joint, "
+            "front_caster_swivel_joint, front_caster_wheel_joint, "
+            "rear_caster_swivel_joint, rear_caster_wheel_joint"
+        )
+
+        plugin_host = ET.SubElement(robot_in, "gazebo")
+        plugin = ET.SubElement(
+            plugin_host,
+            "plugin",
+            filename="libgazebo_ros_diff_drive.so",
+            name="differential_drive_controller",
+        )
+        values = {
+            "alwaysOn": "true",
+            "updateRate": "50",
+            "leftJoint": "left_wheel_joint",
+            "rightJoint": "right_wheel_joint",
+            "wheelSeparation": f"{WHEEL_SEPARATION:.3f}",
+            "wheelDiameter": f"{2 * WHEEL_RADIUS:.3f}",
+            "wheelTorque": "5.0",
+            "wheelAcceleration": "20.0",
+            "publishTf": "true",
+            "commandTopic": "cmd_vel",
+            "odometryTopic": "odom",
+            "odometryFrame": "odom",
+            "robotBaseFrame": "base_link",
+            "publishWheelTF": "false",
+            "publishWheelJointState": "false",
+            "publishOdomTF": "true",
+            "odometrySource": "world",
+        }
+        for key, value in values.items():
+            el = ET.SubElement(plugin, key)
+            el.text = value
+    else:
+        print("stage 1: không diff drive / không gazebo joint_state_publisher plugin")
+
+    # Bổ sung màu cho file caster đã tách (từ màu nguồn).
+    for kind, side, src, out_name, ntri in specs:
+        if src in colors:
+            colors[out_name] = colors[src]
+        if ntri == 0:
+            print(f"warning: empty caster mesh {out_name}")
+
+    colors = {**colors, **mesh_colors(robot_in)}
+
+    out_urdf = PKG / "urdf" / f"robot_thi_nghiem_gazebo_stage{stage}.urdf"
+    out_sdf = PKG / "urdf" / f"robot_thi_nghiem_gazebo_stage{stage}.sdf"
+
+    indent(robot_in)
+    out_urdf.write_text(
+        "<?xml version='1.0' encoding='utf-8'?>\n" + ET.tostring(robot_in, encoding="unicode") + "\n",
+        encoding="utf-8",
+    )
+    print(
+        f"wrote {out_urdf} ({out_urdf.stat().st_size} bytes), "
+        f"unique colors={len(set(colors.values()))}"
+    )
+    write_colored_sdf(out_urdf, colors, out_sdf)
+
+    # Stage 3 ≡ bản mặc định: giữ tên cũ (không _stage) trùng nội dung.
+    if stage == 3:
+        shutil.copy2(out_urdf, OUT_URDF)
+        shutil.copy2(out_sdf, OUT_SDF)
+        print(f"stage 3 → cũng ghi {OUT_URDF.name} và {OUT_SDF.name}")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument(
+        "--stage",
+        type=int,
+        default=3,
+        choices=(1, 2, 3),
+        help="1=CAD+caster, 2=+diff drive, 3=+sensors (mặc định)",
+    )
+    ap.add_argument(
+        "--all",
+        action="store_true",
+        help="Sinh cả stage 1, 2, 3 (bỏ qua --stage)",
+    )
+    args = ap.parse_args()
+    if args.all:
+        for s in (1, 2, 3):
+            print(f"\n===== BUILD STAGE {s} =====")
+            build_stage(s)
+    else:
+        build_stage(args.stage)
+
+
+if __name__ == "__main__":
+    main()

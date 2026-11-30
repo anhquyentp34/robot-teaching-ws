@@ -1,0 +1,39 @@
+<?xml version="1.0" ?>
+<sdf version="1.6">
+  <world name="teaching_floor">
+    <include>
+      <uri>model://ground_plane</uri>
+    </include>
+    <include>
+      <uri>model://sun</uri>
+    </include>
+
+    <!-- Lưới tham chiếu cho giảng dạy -->
+    <model name="grid_line_x">
+      <static>true</static>
+      <link name="link">
+        <visual name="v">
+          <pose>0 0 0.001 0 0 0</pose>
+          <geometry><plane><normal>0 0 1</normal><size>20 0.02</size></plane></geometry>
+          <material><ambient>0.3 0.3 0.3 1</ambient></material>
+        </visual>
+      </link>
+    </model>
+    <model name="grid_line_y">
+      <static>true</static>
+      <link name="link">
+        <visual name="v">
+          <pose>0 0 0.001 0 0 1.5708</pose>
+          <geometry><plane><normal>0 0 1</normal><size>20 0.02</size></plane></geometry>
+          <material><ambient>0.3 0.3 0.3 1</ambient></material>
+        </visual>
+      </link>
+    </model>
+
+    <physics type="ode">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1</real_time_factor>
+    </physics>
+    <gravity>0 0 -9.81</gravity>
+  </world>
+</sdf>
