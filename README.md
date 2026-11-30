@@ -11,7 +11,7 @@ GitHub mirror of the teaching lab. **Each ROS distro is a branch** (ROS-style mu
 ## Clone
 ```bash
 # Noetic workspace
-git clone -b noetic https://github.com/anhquyentp34/robot-teaching-ws.git robot_teaching_ws
+git clone -b noetic https://github.com/anhquyentp34/robot-teaching-ws.git robot-teaching-ws
 
 # Jazzy package into a ROS 2 workspace
 git clone -b jazzy https://github.com/anhquyentp34/robot-teaching-ws.git
