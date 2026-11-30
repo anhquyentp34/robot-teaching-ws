@@ -7,3 +7,6 @@ log/
 .idea/
 *.swp
 *~
+
+# Keep teaching notes local; do not publish
+docs/
