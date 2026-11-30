@@ -1,11 +1,24 @@
 <?xml version='1.0' encoding='utf-8'?>
 <robot name="robot_thi_nghiem">
   <link name="base_link">
-    <inertial>
-      <origin xyz="0.0000 0.0000 0.1200" rpy="0 0 0" />
-      <mass value="2.5" />
-      <inertia ixx="0.0324" ixy="0" ixz="0" iyy="0.0333" iyz="0" izz="0.0175" />
-    </inertial>
+    </link>
+  <link name="left_wheel_link">
+    </link>
+  <joint name="left_wheel_joint" type="continuous">
+    <parent link="base_link" />
+    <child link="left_wheel_link" />
+    <origin xyz="0 0.0839 0" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+  </joint>
+  <link name="right_wheel_link">
+    </link>
+  <joint name="right_wheel_joint" type="continuous">
+    <parent link="base_link" />
+    <child link="right_wheel_link" />
+    <origin xyz="0 -0.0839 0" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+  </joint>
+  <link name="base_link_000_visual">
     <visual name="base_link_000">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_000.stl" scale="0.001 0.001 0.001" />
@@ -14,6 +27,13 @@
         <color rgba="0.0 0.0 0.0 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_000_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_000_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_001_visual">
     <visual name="base_link_001">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_001.stl" scale="0.001 0.001 0.001" />
@@ -22,6 +42,13 @@
         <color rgba="0.0 0.0 0.043137 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_001_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_001_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_002_visual">
     <visual name="base_link_002">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_002.stl" scale="0.001 0.001 0.001" />
@@ -30,6 +57,13 @@
         <color rgba="0.0 0.0 0.121569 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_002_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_002_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_003_visual">
     <visual name="base_link_003">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_003.stl" scale="0.001 0.001 0.001" />
@@ -38,6 +72,13 @@
         <color rgba="0.0 0.25098 0.501961 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_003_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_003_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_004_visual">
     <visual name="base_link_004">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_004.stl" scale="0.001 0.001 0.001" />
@@ -46,6 +87,13 @@
         <color rgba="0.0 0.368627 0.721569 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_004_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_004_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_005_visual">
     <visual name="base_link_005">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_005.stl" scale="0.001 0.001 0.001" />
@@ -54,6 +102,13 @@
         <color rgba="0.0 0.501961 0.0 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_005_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_005_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_006_visual">
     <visual name="base_link_006">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_006.stl" scale="0.001 0.001 0.001" />
@@ -62,6 +117,13 @@
         <color rgba="0.0 1.0 0.0 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_006_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_006_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_007_visual">
     <visual name="base_link_007">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_007.stl" scale="0.001 0.001 0.001" />
@@ -70,6 +132,13 @@
         <color rgba="0.003922 0.235294 0.823529 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_007_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_007_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_008_visual">
     <visual name="base_link_008">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_008.stl" scale="0.001 0.001 0.001" />
@@ -78,6 +147,13 @@
         <color rgba="0.011765 0.011765 0.011765 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_008_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_008_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_009_visual">
     <visual name="base_link_009">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_009.stl" scale="0.001 0.001 0.001" />
@@ -86,6 +162,13 @@
         <color rgba="0.011765 0.011765 1.0 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_009_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_009_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_010_visual">
     <visual name="base_link_010">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_010.stl" scale="0.001 0.001 0.001" />
@@ -94,6 +177,13 @@
         <color rgba="0.023529 0.211765 0.560784 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_010_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_010_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_011_visual">
     <visual name="base_link_011">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_011.stl" scale="0.001 0.001 0.001" />
@@ -102,6 +192,13 @@
         <color rgba="0.035294 0.486275 0.470588 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_011_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_011_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_012_visual">
     <visual name="base_link_012">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_012.stl" scale="0.001 0.001 0.001" />
@@ -110,6 +207,13 @@
         <color rgba="0.043137 0.423529 0.407843 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_012_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_012_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_013_visual">
     <visual name="base_link_013">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_013.stl" scale="0.001 0.001 0.001" />
@@ -118,6 +222,13 @@
         <color rgba="0.054902 0.164706 0.27451 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_013_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_013_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_014_visual">
     <visual name="base_link_014">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_014.stl" scale="0.001 0.001 0.001" />
@@ -126,6 +237,13 @@
         <color rgba="0.062745 0.066667 0.078431 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_014_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_014_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_015_visual">
     <visual name="base_link_015">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_015.stl" scale="0.001 0.001 0.001" />
@@ -134,6 +252,13 @@
         <color rgba="0.066667 0.07451 0.094118 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_015_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_015_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_016_visual">
     <visual name="base_link_016">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_016.stl" scale="0.001 0.001 0.001" />
@@ -142,6 +267,13 @@
         <color rgba="0.07451 0.078431 0.082353 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_016_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_016_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_017_visual">
     <visual name="base_link_017">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_017.stl" scale="0.001 0.001 0.001" />
@@ -150,6 +282,13 @@
         <color rgba="0.07451 0.313725 0.345098 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_017_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_017_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_018_visual">
     <visual name="base_link_018">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_018.stl" scale="0.001 0.001 0.001" />
@@ -158,6 +297,13 @@
         <color rgba="0.094118 0.145098 0.972549 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_018_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_018_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_019_visual">
     <visual name="base_link_019">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_019.stl" scale="0.001 0.001 0.001" />
@@ -166,6 +312,13 @@
         <color rgba="0.098039 0.098039 0.098039 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_019_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_019_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_020_visual">
     <visual name="base_link_020">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_020.stl" scale="0.001 0.001 0.001" />
@@ -174,6 +327,13 @@
         <color rgba="0.101961 0.043137 1.0 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_020_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_020_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_021_visual">
     <visual name="base_link_021">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_021.stl" scale="0.001 0.001 0.001" />
@@ -182,6 +342,13 @@
         <color rgba="0.101961 0.101961 0.101961 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_021_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_021_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_022_visual">
     <visual name="base_link_022">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_022.stl" scale="0.001 0.001 0.001" />
@@ -190,6 +357,13 @@
         <color rgba="0.105882 0.101961 0.117647 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_022_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_022_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_023_visual">
     <visual name="base_link_023">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_023.stl" scale="0.001 0.001 0.001" />
@@ -198,6 +372,13 @@
         <color rgba="0.105882 0.105882 0.090196 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_023_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_023_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_024_visual">
     <visual name="base_link_024">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_024.stl" scale="0.001 0.001 0.001" />
@@ -206,6 +387,13 @@
         <color rgba="0.109804 0.121569 0.129412 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_024_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_024_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_025_visual">
     <visual name="base_link_025">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_025.stl" scale="0.001 0.001 0.001" />
@@ -214,6 +402,13 @@
         <color rgba="0.113725 0.117647 0.129412 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_025_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_025_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_026_visual">
     <visual name="base_link_026">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_026.stl" scale="0.001 0.001 0.001" />
@@ -222,6 +417,13 @@
         <color rgba="0.117647 0.278431 0.517647 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_026_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_026_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_027_visual">
     <visual name="base_link_027">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_027.stl" scale="0.001 0.001 0.001" />
@@ -230,6 +432,13 @@
         <color rgba="0.121569 0.129412 0.141176 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_027_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_027_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_028_visual">
     <visual name="base_link_028">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_028.stl" scale="0.001 0.001 0.001" />
@@ -238,6 +447,13 @@
         <color rgba="0.12549 0.12549 0.137255 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_028_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_028_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_029_visual">
     <visual name="base_link_029">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_029.stl" scale="0.001 0.001 0.001" />
@@ -246,6 +462,13 @@
         <color rgba="0.12549 0.129412 0.14902 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_029_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_029_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_030_visual">
     <visual name="base_link_030">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_030.stl" scale="0.001 0.001 0.001" />
@@ -254,6 +477,13 @@
         <color rgba="0.133333 0.137255 0.14902 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_030_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_030_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_031_visual">
     <visual name="base_link_031">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_031.stl" scale="0.001 0.001 0.001" />
@@ -262,6 +492,13 @@
         <color rgba="0.133333 0.141176 0.160784 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_031_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_031_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_032_visual">
     <visual name="base_link_032">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_032.stl" scale="0.001 0.001 0.001" />
@@ -270,6 +507,13 @@
         <color rgba="0.133333 0.176471 0.262745 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_032_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_032_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_033_visual">
     <visual name="base_link_033">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_033.stl" scale="0.001 0.001 0.001" />
@@ -278,6 +522,13 @@
         <color rgba="0.145098 0.2 0.278431 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_033_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_033_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_034_visual">
     <visual name="base_link_034">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_034.stl" scale="0.001 0.001 0.001" />
@@ -286,6 +537,13 @@
         <color rgba="0.152941 0.207843 0.27451 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_034_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_034_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_035_visual">
     <visual name="base_link_035">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_035.stl" scale="0.001 0.001 0.001" />
@@ -294,6 +552,13 @@
         <color rgba="0.156863 0.164706 0.172549 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_035_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_035_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_036_visual">
     <visual name="base_link_036">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_036.stl" scale="0.001 0.001 0.001" />
@@ -302,6 +567,13 @@
         <color rgba="0.160784 0.172549 0.184314 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_036_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_036_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_037_visual">
     <visual name="base_link_037">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_037.stl" scale="0.001 0.001 0.001" />
@@ -310,6 +582,13 @@
         <color rgba="0.160784 0.180392 0.192157 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_037_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_037_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_038_visual">
     <visual name="base_link_038">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_038.stl" scale="0.001 0.001 0.001" />
@@ -318,6 +597,13 @@
         <color rgba="0.192157 0.203922 0.203922 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_038_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_038_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_039_visual">
     <visual name="base_link_039">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_039.stl" scale="0.001 0.001 0.001" />
@@ -326,6 +612,13 @@
         <color rgba="0.196078 0.196078 0.196078 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_039_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_039_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_040_visual">
     <visual name="base_link_040">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_040.stl" scale="0.001 0.001 0.001" />
@@ -334,6 +627,13 @@
         <color rgba="0.2 0.2 0.2 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_040_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_040_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_041_visual">
     <visual name="base_link_041">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_041.stl" scale="0.001 0.001 0.001" />
@@ -342,6 +642,13 @@
         <color rgba="0.2 0.203922 0.227451 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_041_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_041_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_042_visual">
     <visual name="base_link_042">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_042.stl" scale="0.001 0.001 0.001" />
@@ -350,6 +657,13 @@
         <color rgba="0.2 0.4 1.0 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_042_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_042_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_043_visual">
     <visual name="base_link_043">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_043.stl" scale="0.001 0.001 0.001" />
@@ -358,6 +672,28 @@
         <color rgba="0.211765 0.219608 0.235294 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_043_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_043_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_044_visual">
+    <visual name="base_link_044">
+      <geometry>
+        <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_044.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="base_link_044">
+        <color rgba="0.211765 0.219608 0.239216 1.0" />
+      </material>
+    </visual>
+  </link>
+  <joint name="base_link_044_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_044_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_045_visual">
     <visual name="base_link_045">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_045.stl" scale="0.001 0.001 0.001" />
@@ -366,6 +702,13 @@
         <color rgba="0.227451 0.235294 0.247059 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_045_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_045_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_046_visual">
     <visual name="base_link_046">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_046.stl" scale="0.001 0.001 0.001" />
@@ -374,6 +717,13 @@
         <color rgba="0.25098 0.25098 0.25098 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_046_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_046_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_047_visual">
     <visual name="base_link_047">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_047.stl" scale="0.001 0.001 0.001" />
@@ -382,6 +732,13 @@
         <color rgba="0.270588 0.270588 0.270588 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_047_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_047_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_048_visual">
     <visual name="base_link_048">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_048.stl" scale="0.001 0.001 0.001" />
@@ -390,6 +747,13 @@
         <color rgba="0.298039 0.298039 0.298039 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_048_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_048_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_049_visual">
     <visual name="base_link_049">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_049.stl" scale="0.001 0.001 0.001" />
@@ -398,6 +762,13 @@
         <color rgba="0.321569 0.341176 0.341176 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_049_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_049_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_050_visual">
     <visual name="base_link_050">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_050.stl" scale="0.001 0.001 0.001" />
@@ -406,6 +777,13 @@
         <color rgba="0.333333 1.0 0.529412 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_050_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_050_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_051_visual">
     <visual name="base_link_051">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_051.stl" scale="0.001 0.001 0.001" />
@@ -414,6 +792,13 @@
         <color rgba="0.34902 0.34902 0.360784 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_051_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_051_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_052_visual">
     <visual name="base_link_052">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_052.stl" scale="0.001 0.001 0.001" />
@@ -422,6 +807,13 @@
         <color rgba="0.352941 0.372549 0.388235 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_052_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_052_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_053_visual">
     <visual name="base_link_053">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_053.stl" scale="0.001 0.001 0.001" />
@@ -430,6 +822,13 @@
         <color rgba="0.392157 0.011765 0.011765 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_053_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_053_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_054_visual">
     <visual name="base_link_054">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_054.stl" scale="0.001 0.001 0.001" />
@@ -438,6 +837,13 @@
         <color rgba="0.4 0.541176 0.258824 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_054_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_054_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_055_visual">
     <visual name="base_link_055">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_055.stl" scale="0.001 0.001 0.001" />
@@ -446,6 +852,13 @@
         <color rgba="0.403922 0.682353 1.0 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_055_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_055_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_056_visual">
     <visual name="base_link_056">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_056.stl" scale="0.001 0.001 0.001" />
@@ -454,6 +867,13 @@
         <color rgba="0.419608 0.188235 0.129412 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_056_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_056_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_057_visual">
     <visual name="base_link_057">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_057.stl" scale="0.001 0.001 0.001" />
@@ -462,6 +882,13 @@
         <color rgba="0.470588 0.470588 0.470588 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_057_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_057_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_058_visual">
     <visual name="base_link_058">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_058.stl" scale="0.001 0.001 0.001" />
@@ -470,6 +897,28 @@
         <color rgba="0.470588 0.490196 0.509804 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_058_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_058_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_059_visual">
+    <visual name="base_link_059">
+      <geometry>
+        <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_059.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="base_link_059">
+        <color rgba="0.478431 0.490196 0.509804 1.0" />
+      </material>
+    </visual>
+  </link>
+  <joint name="base_link_059_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_059_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_060_visual">
     <visual name="base_link_060">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_060.stl" scale="0.001 0.001 0.001" />
@@ -478,6 +927,13 @@
         <color rgba="0.478431 0.65098 0.309804 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_060_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_060_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_061_visual">
     <visual name="base_link_061">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_061.stl" scale="0.001 0.001 0.001" />
@@ -486,6 +942,13 @@
         <color rgba="0.501961 0.501961 0.501961 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_061_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_061_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_062_visual">
     <visual name="base_link_062">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_062.stl" scale="0.001 0.001 0.001" />
@@ -494,6 +957,13 @@
         <color rgba="0.501961 1.0 0.74902 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_062_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_062_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_063_visual">
     <visual name="base_link_063">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_063.stl" scale="0.001 0.001 0.001" />
@@ -502,6 +972,13 @@
         <color rgba="0.521569 0.678431 0.321569 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_063_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_063_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_064_visual">
     <visual name="base_link_064">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_064.stl" scale="0.001 0.001 0.001" />
@@ -510,6 +987,13 @@
         <color rgba="0.545098 0.494118 0.439216 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_064_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_064_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_065_visual">
     <visual name="base_link_065">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_065.stl" scale="0.001 0.001 0.001" />
@@ -518,6 +1002,13 @@
         <color rgba="0.568627 0.54902 0.509804 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_065_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_065_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_066_visual">
     <visual name="base_link_066">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_066.stl" scale="0.001 0.001 0.001" />
@@ -526,6 +1017,13 @@
         <color rgba="0.576471 0.588235 0.607843 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_066_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_066_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_067_visual">
     <visual name="base_link_067">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_067.stl" scale="0.001 0.001 0.001" />
@@ -534,6 +1032,13 @@
         <color rgba="0.588235 0.568627 0.54902 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_067_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_067_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_068_visual">
     <visual name="base_link_068">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_068.stl" scale="0.001 0.001 0.001" />
@@ -542,6 +1047,13 @@
         <color rgba="0.6 0.65 0.72 1" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_068_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_068_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_069_visual">
     <visual name="base_link_069">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_069.stl" scale="0.001 0.001 0.001" />
@@ -550,6 +1062,13 @@
         <color rgba="0.619608 0.639216 0.631373 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_069_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_069_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_070_visual">
     <visual name="base_link_070">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_070.stl" scale="0.001 0.001 0.001" />
@@ -558,6 +1077,13 @@
         <color rgba="0.631373 0.541176 0.45098 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_070_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_070_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_071_visual">
     <visual name="base_link_071">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_071.stl" scale="0.001 0.001 0.001" />
@@ -566,6 +1092,13 @@
         <color rgba="0.635294 0.686275 0.74902 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_071_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_071_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_072_visual">
     <visual name="base_link_072">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_072.stl" scale="0.001 0.001 0.001" />
@@ -574,6 +1107,13 @@
         <color rgba="0.639216 0.4 0.207843 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_072_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_072_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_073_visual">
     <visual name="base_link_073">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_073.stl" scale="0.001 0.001 0.001" />
@@ -582,6 +1122,13 @@
         <color rgba="0.639216 0.458824 0.298039 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_073_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_073_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_074_visual">
     <visual name="base_link_074">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_074.stl" scale="0.001 0.001 0.001" />
@@ -590,6 +1137,13 @@
         <color rgba="0.639216 0.721569 0.811765 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_074_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_074_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_075_visual">
     <visual name="base_link_075">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_075.stl" scale="0.001 0.001 0.001" />
@@ -598,6 +1152,13 @@
         <color rgba="0.647059 0.619608 0.588235 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_075_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_075_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_076_visual">
     <visual name="base_link_076">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_076.stl" scale="0.001 0.001 0.001" />
@@ -606,6 +1167,13 @@
         <color rgba="0.658824 0.658824 0.639216 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_076_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_076_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_077_visual">
     <visual name="base_link_077">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_077.stl" scale="0.001 0.001 0.001" />
@@ -614,6 +1182,13 @@
         <color rgba="0.670588 0.478431 0.188235 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_077_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_077_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_078_visual">
     <visual name="base_link_078">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_078.stl" scale="0.001 0.001 0.001" />
@@ -622,6 +1197,13 @@
         <color rgba="0.678431 0.678431 0.678431 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_078_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_078_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_079_visual">
     <visual name="base_link_079">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_079.stl" scale="0.001 0.001 0.001" />
@@ -630,6 +1212,13 @@
         <color rgba="0.678431 0.709804 0.741176 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_079_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_079_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_080_visual">
     <visual name="base_link_080">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_080.stl" scale="0.001 0.001 0.001" />
@@ -638,6 +1227,13 @@
         <color rgba="0.682353 0.698039 0.729412 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_080_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_080_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_081_visual">
     <visual name="base_link_081">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_081.stl" scale="0.001 0.001 0.001" />
@@ -646,6 +1242,13 @@
         <color rgba="0.686275 0.623529 0.560784 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_081_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_081_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_082_visual">
     <visual name="base_link_082">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_082.stl" scale="0.001 0.001 0.001" />
@@ -654,6 +1257,13 @@
         <color rgba="0.686275 0.647059 0.560784 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_082_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_082_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_083_visual">
     <visual name="base_link_083">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_083.stl" scale="0.001 0.001 0.001" />
@@ -662,6 +1272,13 @@
         <color rgba="0.690196 0.521569 0.321569 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_083_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_083_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_084_visual">
     <visual name="base_link_084">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_084.stl" scale="0.001 0.001 0.001" />
@@ -670,6 +1287,13 @@
         <color rgba="0.698039 0.698039 0.698039 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_084_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_084_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_085_visual">
     <visual name="base_link_085">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_085.stl" scale="0.001 0.001 0.001" />
@@ -678,6 +1302,13 @@
         <color rgba="0.721569 0.729412 0.721569 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_085_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_085_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_086_visual">
     <visual name="base_link_086">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_086.stl" scale="0.001 0.001 0.001" />
@@ -686,6 +1317,13 @@
         <color rgba="0.721569 0.733333 0.756863 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_086_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_086_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_087_visual">
     <visual name="base_link_087">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_087.stl" scale="0.001 0.001 0.001" />
@@ -694,6 +1332,13 @@
         <color rgba="0.72549 0.607843 1.0 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_087_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_087_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_088_visual">
     <visual name="base_link_088">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_088.stl" scale="0.001 0.001 0.001" />
@@ -702,6 +1347,13 @@
         <color rgba="0.729412 0.588235 0.368627 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_088_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_088_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_089_visual">
     <visual name="base_link_089">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_089.stl" scale="0.001 0.001 0.001" />
@@ -710,6 +1362,13 @@
         <color rgba="0.729412 0.690196 0.6 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_089_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_089_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_090_visual">
     <visual name="base_link_090">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_090.stl" scale="0.001 0.001 0.001" />
@@ -718,6 +1377,13 @@
         <color rgba="0.729412 0.74902 0.760784 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_090_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_090_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_091_visual">
     <visual name="base_link_091">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_091.stl" scale="0.001 0.001 0.001" />
@@ -726,6 +1392,13 @@
         <color rgba="0.733333 0.733333 0.733333 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_091_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_091_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_092_visual">
     <visual name="base_link_092">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_092.stl" scale="0.001 0.001 0.001" />
@@ -734,6 +1407,13 @@
         <color rgba="0.737255 0.737255 0.737255 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_092_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_092_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_093_visual">
     <visual name="base_link_093">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_093.stl" scale="0.001 0.001 0.001" />
@@ -742,6 +1422,28 @@
         <color rgba="0.74902 0.74902 0.74902 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_093_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_093_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_094_visual">
+    <visual name="base_link_094">
+      <geometry>
+        <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_094.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="base_link_094">
+        <color rgba="0.74902 0.768627 0.788235 1.0" />
+      </material>
+    </visual>
+  </link>
+  <joint name="base_link_094_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_094_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_095_visual">
     <visual name="base_link_095">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_095.stl" scale="0.001 0.001 0.001" />
@@ -750,6 +1452,13 @@
         <color rgba="0.752941 0.752941 0.752941 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_095_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_095_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_096_visual">
     <visual name="base_link_096">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_096.stl" scale="0.001 0.001 0.001" />
@@ -758,6 +1467,13 @@
         <color rgba="0.760784 0.780392 0.8 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_096_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_096_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_097_visual">
     <visual name="base_link_097">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_097.stl" scale="0.001 0.001 0.001" />
@@ -766,6 +1482,13 @@
         <color rgba="0.768627 0.768627 0.529412 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_097_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_097_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_098_visual">
     <visual name="base_link_098">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_098.stl" scale="0.001 0.001 0.001" />
@@ -774,6 +1497,13 @@
         <color rgba="0.768627 0.768627 0.768627 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_098_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_098_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_099_visual">
     <visual name="base_link_099">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_099.stl" scale="0.001 0.001 0.001" />
@@ -782,6 +1512,13 @@
         <color rgba="0.780392 0.611765 0.25098 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_099_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_099_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_100_visual">
     <visual name="base_link_100">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_100.stl" scale="0.001 0.001 0.001" />
@@ -790,6 +1527,13 @@
         <color rgba="0.780392 0.65098 0.478431 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_100_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_100_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_101_visual">
     <visual name="base_link_101">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_101.stl" scale="0.001 0.001 0.001" />
@@ -798,6 +1542,13 @@
         <color rgba="0.788235 0.65098 0.227451 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_101_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_101_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_102_visual">
     <visual name="base_link_102">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_102.stl" scale="0.001 0.001 0.001" />
@@ -806,6 +1557,13 @@
         <color rgba="0.792157 0.8 0.807843 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_102_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_102_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_103_visual">
     <visual name="base_link_103">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_103.stl" scale="0.001 0.001 0.001" />
@@ -814,6 +1572,13 @@
         <color rgba="0.792157 0.819608 0.933333 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_103_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_103_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_104_visual">
     <visual name="base_link_104">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_104.stl" scale="0.001 0.001 0.001" />
@@ -822,6 +1587,13 @@
         <color rgba="0.803922 0.588235 0.196078 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_104_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_104_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_105_visual">
     <visual name="base_link_105">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_105.stl" scale="0.001 0.001 0.001" />
@@ -830,6 +1602,13 @@
         <color rgba="0.819608 0.631373 0.270588 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_105_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_105_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_106_visual">
     <visual name="base_link_106">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_106.stl" scale="0.001 0.001 0.001" />
@@ -838,6 +1617,13 @@
         <color rgba="0.823529 0.823529 1.0 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_106_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_106_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_107_visual">
     <visual name="base_link_107">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_107.stl" scale="0.001 0.001 0.001" />
@@ -846,6 +1632,13 @@
         <color rgba="0.827451 0.831373 0.835294 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_107_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_107_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_108_visual">
     <visual name="base_link_108">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_108.stl" scale="0.001 0.001 0.001" />
@@ -854,6 +1647,13 @@
         <color rgba="0.831373 0.670588 0.129412 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_108_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_108_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_109_visual">
     <visual name="base_link_109">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_109.stl" scale="0.001 0.001 0.001" />
@@ -862,6 +1662,13 @@
         <color rgba="0.835294 0.764706 0.27451 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_109_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_109_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_110_visual">
     <visual name="base_link_110">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_110.stl" scale="0.001 0.001 0.001" />
@@ -870,6 +1677,13 @@
         <color rgba="0.839216 0.447059 0.388235 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_110_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_110_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_111_visual">
     <visual name="base_link_111">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_111.stl" scale="0.001 0.001 0.001" />
@@ -878,6 +1692,13 @@
         <color rgba="0.839216 0.788235 0.670588 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_111_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_111_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_112_visual">
     <visual name="base_link_112">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_112.stl" scale="0.001 0.001 0.001" />
@@ -886,6 +1707,13 @@
         <color rgba="0.847059 0.847059 0.847059 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_112_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_112_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_113_visual">
     <visual name="base_link_113">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_113.stl" scale="0.001 0.001 0.001" />
@@ -894,6 +1722,13 @@
         <color rgba="0.85098 0.639216 0.219608 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_113_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_113_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_114_visual">
     <visual name="base_link_114">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_114.stl" scale="0.001 0.001 0.001" />
@@ -902,6 +1737,13 @@
         <color rgba="0.85098 0.85098 0.254902 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_114_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_114_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_115_visual">
     <visual name="base_link_115">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_115.stl" scale="0.001 0.001 0.001" />
@@ -910,6 +1752,13 @@
         <color rgba="0.862745 0.862745 0.862745 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_115_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_115_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_116_visual">
     <visual name="base_link_116">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_116.stl" scale="0.001 0.001 0.001" />
@@ -918,6 +1767,13 @@
         <color rgba="0.862745 0.862745 1.0 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_116_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_116_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_117_visual">
     <visual name="base_link_117">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_117.stl" scale="0.001 0.001 0.001" />
@@ -926,6 +1782,13 @@
         <color rgba="0.870588 0.756863 0.188235 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_117_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_117_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_118_visual">
     <visual name="base_link_118">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_118.stl" scale="0.001 0.001 0.001" />
@@ -934,6 +1797,13 @@
         <color rgba="0.878431 0.741176 0.368627 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_118_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_118_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_119_visual">
     <visual name="base_link_119">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_119.stl" scale="0.001 0.001 0.001" />
@@ -942,6 +1812,13 @@
         <color rgba="0.878431 0.878431 0.831373 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_119_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_119_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_120_visual">
     <visual name="base_link_120">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_120.stl" scale="0.001 0.001 0.001" />
@@ -950,6 +1827,13 @@
         <color rgba="0.878431 0.94902 1.0 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_120_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_120_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_121_visual">
     <visual name="base_link_121">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_121.stl" scale="0.001 0.001 0.001" />
@@ -958,6 +1842,13 @@
         <color rgba="0.882353 0.882353 0.882353 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_121_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_121_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_122_visual">
     <visual name="base_link_122">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_122.stl" scale="0.001 0.001 0.001" />
@@ -966,6 +1857,13 @@
         <color rgba="0.898039 0.917647 0.929412 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_122_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_122_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_123_visual">
     <visual name="base_link_123">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_123.stl" scale="0.001 0.001 0.001" />
@@ -974,6 +1872,13 @@
         <color rgba="0.901961 0.341176 0.0 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_123_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_123_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_124_visual">
     <visual name="base_link_124">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_124.stl" scale="0.001 0.001 0.001" />
@@ -982,6 +1887,13 @@
         <color rgba="0.917647 0.819608 0.466667 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_124_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_124_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_125_visual">
     <visual name="base_link_125">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_125.stl" scale="0.001 0.001 0.001" />
@@ -990,6 +1902,13 @@
         <color rgba="0.917647 0.917647 0.917647 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_125_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_125_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_126_visual">
     <visual name="base_link_126">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_126.stl" scale="0.001 0.001 0.001" />
@@ -998,6 +1917,13 @@
         <color rgba="0.929412 0.968627 1.0 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_126_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_126_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_127_visual">
     <visual name="base_link_127">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_127.stl" scale="0.001 0.001 0.001" />
@@ -1006,6 +1932,13 @@
         <color rgba="0.941176 0.960784 0.968627 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_127_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_127_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_128_visual">
     <visual name="base_link_128">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_128.stl" scale="0.001 0.001 0.001" />
@@ -1014,6 +1947,13 @@
         <color rgba="0.941176 0.976471 1.0 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_128_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_128_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_129_visual">
     <visual name="base_link_129">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_129.stl" scale="0.001 0.001 0.001" />
@@ -1022,6 +1962,13 @@
         <color rgba="0.952941 0.796078 0.486275 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_129_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_129_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_130_visual">
     <visual name="base_link_130">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_130.stl" scale="0.001 0.001 0.001" />
@@ -1030,6 +1977,13 @@
         <color rgba="0.956863 0.956863 0.956863 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_130_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_130_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_131_visual">
     <visual name="base_link_131">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_131.stl" scale="0.001 0.001 0.001" />
@@ -1038,6 +1992,13 @@
         <color rgba="0.960784 0.941176 0.784314 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_131_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_131_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_132_visual">
     <visual name="base_link_132">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_132.stl" scale="0.001 0.001 0.001" />
@@ -1046,6 +2007,13 @@
         <color rgba="0.960784 0.960784 0.960784 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_132_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_132_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_133_visual">
     <visual name="base_link_133">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_133.stl" scale="0.001 0.001 0.001" />
@@ -1054,6 +2022,13 @@
         <color rgba="0.968627 0.694118 0.388235 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_133_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_133_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_134_visual">
     <visual name="base_link_134">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_134.stl" scale="0.001 0.001 0.001" />
@@ -1062,6 +2037,13 @@
         <color rgba="0.968627 0.878431 0.6 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_134_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_134_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_135_visual">
     <visual name="base_link_135">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_135.stl" scale="0.001 0.001 0.001" />
@@ -1070,6 +2052,13 @@
         <color rgba="0.972549 0.968627 0.929412 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_135_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_135_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_136_visual">
     <visual name="base_link_136">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_136.stl" scale="0.001 0.001 0.001" />
@@ -1078,6 +2067,13 @@
         <color rgba="0.980392 0.619608 0.0 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_136_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_136_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_137_visual">
     <visual name="base_link_137">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_137.stl" scale="0.001 0.001 0.001" />
@@ -1086,6 +2082,13 @@
         <color rgba="0.988235 0.988235 0.988235 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_137_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_137_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_138_visual">
     <visual name="base_link_138">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_138.stl" scale="0.001 0.001 0.001" />
@@ -1094,6 +2097,13 @@
         <color rgba="1.0 0.0 0.0 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_138_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_138_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_139_visual">
     <visual name="base_link_139">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_139.stl" scale="0.001 0.001 0.001" />
@@ -1102,6 +2112,13 @@
         <color rgba="1.0 0.368627 0.639216 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_139_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_139_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_140_visual">
     <visual name="base_link_140">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_140.stl" scale="0.001 0.001 0.001" />
@@ -1110,6 +2127,13 @@
         <color rgba="1.0 0.470588 0.490196 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_140_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_140_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_141_visual">
     <visual name="base_link_141">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_141.stl" scale="0.001 0.001 0.001" />
@@ -1118,6 +2142,13 @@
         <color rgba="1.0 0.501961 0.501961 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_141_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_141_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_142_visual">
     <visual name="base_link_142">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_142.stl" scale="0.001 0.001 0.001" />
@@ -1126,6 +2157,13 @@
         <color rgba="1.0 0.501961 0.74902 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_142_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_142_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_143_visual">
     <visual name="base_link_143">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_143.stl" scale="0.001 0.001 0.001" />
@@ -1134,6 +2172,13 @@
         <color rgba="1.0 0.588235 0.0 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_143_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_143_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_144_visual">
     <visual name="base_link_144">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_144.stl" scale="0.001 0.001 0.001" />
@@ -1142,6 +2187,13 @@
         <color rgba="1.0 0.6 0.0 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_144_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_144_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_145_visual">
     <visual name="base_link_145">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_145.stl" scale="0.001 0.001 0.001" />
@@ -1150,6 +2202,13 @@
         <color rgba="1.0 0.701961 0.082353 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_145_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_145_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_146_visual">
     <visual name="base_link_146">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_146.stl" scale="0.001 0.001 0.001" />
@@ -1158,6 +2217,13 @@
         <color rgba="1.0 0.701961 0.180392 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_146_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_146_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_147_visual">
     <visual name="base_link_147">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_147.stl" scale="0.001 0.001 0.001" />
@@ -1166,6 +2232,13 @@
         <color rgba="1.0 0.721569 0.039216 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_147_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_147_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_148_visual">
     <visual name="base_link_148">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_148.stl" scale="0.001 0.001 0.001" />
@@ -1174,6 +2247,13 @@
         <color rgba="1.0 0.72549 0.137255 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_148_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_148_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_149_visual">
     <visual name="base_link_149">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_149.stl" scale="0.001 0.001 0.001" />
@@ -1182,6 +2262,13 @@
         <color rgba="1.0 0.74902 0.0 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_149_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_149_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_150_visual">
     <visual name="base_link_150">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_150.stl" scale="0.001 0.001 0.001" />
@@ -1190,6 +2277,13 @@
         <color rgba="1.0 0.823529 0.403922 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_150_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_150_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_151_visual">
     <visual name="base_link_151">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_151.stl" scale="0.001 0.001 0.001" />
@@ -1198,6 +2292,13 @@
         <color rgba="1.0 0.823529 0.447059 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_151_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_151_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_152_visual">
     <visual name="base_link_152">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_152.stl" scale="0.001 0.001 0.001" />
@@ -1206,6 +2307,13 @@
         <color rgba="1.0 0.898039 0.917647 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_152_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_152_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_153_visual">
     <visual name="base_link_153">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_153.stl" scale="0.001 0.001 0.001" />
@@ -1214,6 +2322,13 @@
         <color rgba="1.0 1.0 0.0 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_153_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_153_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_154_visual">
     <visual name="base_link_154">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_154.stl" scale="0.001 0.001 0.001" />
@@ -1222,6 +2337,13 @@
         <color rgba="1.0 1.0 0.94902 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_154_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_154_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_155_visual">
     <visual name="base_link_155">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_155.stl" scale="0.001 0.001 0.001" />
@@ -1230,6 +2352,13 @@
         <color rgba="1.0 1.0 1.0 0.9" />
       </material>
     </visual>
+  </link>
+  <joint name="base_link_155_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_155_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="base_link_156_visual">
     <visual name="base_link_156">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/base_link_156.stl" scale="0.001 0.001 0.001" />
@@ -1238,25 +2367,13 @@
         <color rgba="1.0 1.0 1.0 1.0" />
       </material>
     </visual>
-    <collision>
-      <origin xyz="0 0 0.15" rpy="0 0 0" />
-      <geometry>
-        <box size="0.16 0.14 0.26" />
-      </geometry>
-    </collision>
   </link>
-  <link name="left_wheel_link">
-    <inertial>
-      <origin xyz="0 0 0" rpy="0 0 0" />
-      <mass value="0.12" />
-      <inertia ixx="3.43e-05" ixy="0" ixz="0" iyy="6.34e-05" iyz="0" izz="3.43e-05" />
-    </inertial>
-    <collision>
-      <origin xyz="0 0 0" rpy="1.57079632679 0 0" />
-      <geometry>
-        <cylinder radius="0.0325" length="0.0160" />
-      </geometry>
-    </collision>
+  <joint name="base_link_156_visual_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="base_link_156_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="left_wheel_link_157_visual">
     <visual name="left_wheel_link_157">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/left_wheel_link_157.stl" scale="0.001 0.001 0.001" />
@@ -1265,6 +2382,13 @@
         <color rgba="0.058824 0.058824 0.066667 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="left_wheel_link_157_visual_joint" type="fixed">
+    <parent link="left_wheel_link" />
+    <child link="left_wheel_link_157_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="left_wheel_link_158_visual">
     <visual name="left_wheel_link_158">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/left_wheel_link_158.stl" scale="0.001 0.001 0.001" />
@@ -1273,6 +2397,13 @@
         <color rgba="0.141176 0.141176 0.14902 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="left_wheel_link_158_visual_joint" type="fixed">
+    <parent link="left_wheel_link" />
+    <child link="left_wheel_link_158_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="left_wheel_link_159_visual">
     <visual name="left_wheel_link_159">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/left_wheel_link_159.stl" scale="0.001 0.001 0.001" />
@@ -1282,24 +2413,12 @@
       </material>
     </visual>
   </link>
-  <joint name="left_wheel_joint" type="continuous">
-    <parent link="base_link" />
-    <child link="left_wheel_link" />
-    <origin xyz="0 0.0839 0" rpy="0 0 0" />
-    <axis xyz="0 1 0" />
+  <joint name="left_wheel_link_159_visual_joint" type="fixed">
+    <parent link="left_wheel_link" />
+    <child link="left_wheel_link_159_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
   </joint>
-  <link name="right_wheel_link">
-    <inertial>
-      <origin xyz="0 0 0" rpy="0 0 0" />
-      <mass value="0.12" />
-      <inertia ixx="3.43e-05" ixy="0" ixz="0" iyy="6.34e-05" iyz="0" izz="3.43e-05" />
-    </inertial>
-    <collision>
-      <origin xyz="0 0 0" rpy="1.57079632679 0 0" />
-      <geometry>
-        <cylinder radius="0.0325" length="0.0160" />
-      </geometry>
-    </collision>
+  <link name="right_wheel_link_160_visual">
     <visual name="right_wheel_link_160">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/right_wheel_link_160.stl" scale="0.001 0.001 0.001" />
@@ -1308,6 +2427,13 @@
         <color rgba="0.058824 0.058824 0.066667 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="right_wheel_link_160_visual_joint" type="fixed">
+    <parent link="right_wheel_link" />
+    <child link="right_wheel_link_160_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="right_wheel_link_161_visual">
     <visual name="right_wheel_link_161">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/right_wheel_link_161.stl" scale="0.001 0.001 0.001" />
@@ -1316,6 +2442,13 @@
         <color rgba="0.141176 0.141176 0.14902 1.0" />
       </material>
     </visual>
+  </link>
+  <joint name="right_wheel_link_161_visual_joint" type="fixed">
+    <parent link="right_wheel_link" />
+    <child link="right_wheel_link_161_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="right_wheel_link_162_visual">
     <visual name="right_wheel_link_162">
       <geometry>
         <mesh filename="package://robot_thi_nghiem_description/meshes/right_wheel_link_162.stl" scale="0.001 0.001 0.001" />
@@ -1325,162 +2458,9 @@
       </material>
     </visual>
   </link>
-  <joint name="right_wheel_joint" type="continuous">
-    <parent link="base_link" />
-    <child link="right_wheel_link" />
-    <origin xyz="0 -0.0839 0" rpy="0 0 0" />
-    <axis xyz="0 1 0" />
-  </joint>
-  <link name="front_caster_fork_link">
-    <inertial>
-      <origin xyz="0 0 0" rpy="0 0 0" />
-      <mass value="0.03" />
-      <inertia ixx="2e-05" ixy="0" ixz="0" iyy="2e-05" iyz="0" izz="2e-05" />
-    </inertial>
-    <visual>
-      <geometry>
-        <mesh filename="package://robot_thi_nghiem_description/meshes/casters/front_fork_from_base_link_094.stl" scale="0.001 0.001 0.001" />
-      </geometry>
-      <material name="front_fork_from_base_link_094">
-        <color rgba="0.74902 0.768627 0.788235 1.0" />
-      </material>
-    </visual>
-  </link>
-  <joint name="front_caster_swivel_joint" type="continuous">
-    <parent link="base_link" />
-    <child link="front_caster_fork_link" />
-    <origin xyz="0.0680 0 0.0145" rpy="0 0 0.00000000" />
-    <axis xyz="0 0 1" />
-    <dynamics damping="0.001" friction="0.0" />
-  </joint>
-  <link name="front_caster_wheel_link">
-    <inertial>
-      <origin xyz="0 0 0" rpy="0 0 0" />
-      <mass value="0.15" />
-      <inertia ixx="1.67375e-05" ixy="0" ixz="0" iyy="2.7075e-05" iyz="0" izz="1.67375e-05" />
-    </inertial>
-    <collision>
-      <origin xyz="0 0 0" rpy="1.57079632679 0 0" />
-      <geometry>
-        <cylinder radius="0.0190" length="0.0160" />
-      </geometry>
-    </collision>
-    <visual>
-      <geometry>
-        <mesh filename="package://robot_thi_nghiem_description/meshes/casters/front_wheel_from_base_link_044.stl" scale="0.001 0.001 0.001" />
-      </geometry>
-      <material name="front_wheel_from_base_link_044">
-        <color rgba="0.211765 0.219608 0.239216 1.0" />
-      </material>
-    </visual>
-    <visual>
-      <geometry>
-        <mesh filename="package://robot_thi_nghiem_description/meshes/casters/front_wheel_from_base_link_059.stl" scale="0.001 0.001 0.001" />
-      </geometry>
-      <material name="front_wheel_from_base_link_059">
-        <color rgba="0.478431 0.490196 0.509804 1.0" />
-      </material>
-    </visual>
-  </link>
-  <joint name="front_caster_wheel_joint" type="continuous">
-    <parent link="front_caster_fork_link" />
-    <child link="front_caster_wheel_link" />
-    <origin xyz="0.0190 0 -0.0275" rpy="0 0 0" />
-    <axis xyz="0 1 0" />
-    <dynamics damping="0.001" friction="0.0" />
-  </joint>
-  <link name="rear_caster_fork_link">
-    <inertial>
-      <origin xyz="0 0 0" rpy="0 0 0" />
-      <mass value="0.03" />
-      <inertia ixx="2e-05" ixy="0" ixz="0" iyy="2e-05" iyz="0" izz="2e-05" />
-    </inertial>
-    <visual>
-      <geometry>
-        <mesh filename="package://robot_thi_nghiem_description/meshes/casters/rear_fork_from_base_link_094.stl" scale="0.001 0.001 0.001" />
-      </geometry>
-      <material name="rear_fork_from_base_link_094">
-        <color rgba="0.74902 0.768627 0.788235 1.0" />
-      </material>
-    </visual>
-  </link>
-  <joint name="rear_caster_swivel_joint" type="continuous">
-    <parent link="base_link" />
-    <child link="rear_caster_fork_link" />
-    <origin xyz="-0.0680 0 0.0145" rpy="0 0 3.14159265" />
-    <axis xyz="0 0 1" />
-    <dynamics damping="0.001" friction="0.0" />
-  </joint>
-  <link name="rear_caster_wheel_link">
-    <inertial>
-      <origin xyz="0 0 0" rpy="0 0 0" />
-      <mass value="0.15" />
-      <inertia ixx="1.67375e-05" ixy="0" ixz="0" iyy="2.7075e-05" iyz="0" izz="1.67375e-05" />
-    </inertial>
-    <collision>
-      <origin xyz="0 0 0" rpy="1.57079632679 0 0" />
-      <geometry>
-        <cylinder radius="0.0190" length="0.0160" />
-      </geometry>
-    </collision>
-    <visual>
-      <geometry>
-        <mesh filename="package://robot_thi_nghiem_description/meshes/casters/rear_wheel_from_base_link_044.stl" scale="0.001 0.001 0.001" />
-      </geometry>
-      <material name="rear_wheel_from_base_link_044">
-        <color rgba="0.211765 0.219608 0.239216 1.0" />
-      </material>
-    </visual>
-    <visual>
-      <geometry>
-        <mesh filename="package://robot_thi_nghiem_description/meshes/casters/rear_wheel_from_base_link_059.stl" scale="0.001 0.001 0.001" />
-      </geometry>
-      <material name="rear_wheel_from_base_link_059">
-        <color rgba="0.478431 0.490196 0.509804 1.0" />
-      </material>
-    </visual>
-  </link>
-  <joint name="rear_caster_wheel_joint" type="continuous">
-    <parent link="rear_caster_fork_link" />
-    <child link="rear_caster_wheel_link" />
-    <origin xyz="0.0190 0 -0.0275" rpy="0 0 0" />
-    <axis xyz="0 1 0" />
-    <dynamics damping="0.001" friction="0.0" />
-  </joint>
-  <link name="lidar_link">
-    <inertial>
-      <origin xyz="0 0 0" rpy="0 0 0" />
-      <mass value="0.11" />
-      <inertia ixx="4.3972958e-05" ixy="0" ixz="0" iyy="4.3972958e-05" iyz="0" izz="5.6674933e-05" />
-    </inertial>
-  </link>
-  <joint name="lidar_joint" type="fixed">
-    <parent link="base_link" />
-    <child link="lidar_link" />
-    <origin xyz="0.0000 0.0000 0.3050" rpy="0 0 0" />
-  </joint>
-  <link name="camera_link">
-    <inertial>
-      <origin xyz="0 0 0" rpy="0 0 0" />
-      <mass value="0.075" />
-      <inertia ixx="5.453125e-05" ixy="0" ixz="0" iyy="7.8125e-06" iyz="0" izz="5.453125e-05" />
-    </inertial>
-  </link>
-  <joint name="camera_joint" type="fixed">
-    <parent link="base_link" />
-    <child link="camera_link" />
-    <origin xyz="0.0400 0.0000 0.2250" rpy="0 0 0" />
-  </joint>
-  <link name="camera_optical_link">
-    <inertial>
-      <origin xyz="0 0 0" rpy="0 0 0" />
-      <mass value="0.0001" />
-      <inertia ixx="1e-08" ixy="0" ixz="0" iyy="1e-08" iyz="0" izz="1e-08" />
-    </inertial>
-  </link>
-  <joint name="camera_optical_joint" type="fixed">
-    <parent link="camera_link" />
-    <child link="camera_optical_link" />
-    <origin xyz="0 0 0" rpy="-1.57079633 0 -1.57079633" />
+  <joint name="right_wheel_link_162_visual_joint" type="fixed">
+    <parent link="right_wheel_link" />
+    <child link="right_wheel_link_162_visual" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
   </joint>
 </robot>
