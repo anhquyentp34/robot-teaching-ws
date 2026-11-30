@@ -20,8 +20,15 @@ import subprocess
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-CAD = Path("~/robot_teaching_ws/robot_thi_nghiem_description/urdf/robot_thi_nghiem.urdf")
-PKG = Path("~/robot_teaching_ws/src/robot_thi_nghiem_description")
+# Relocatable: resolve package root from this script (…/robot_thi_nghiem_description).
+_SCRIPT_DIR = Path(__file__).resolve().parent
+PKG = _SCRIPT_DIR.parent
+_CAD_CANDIDATES = [
+    PKG / "urdf" / "robot_thi_nghiem.urdf",
+    PKG / "cad" / "robot_thi_nghiem.urdf",
+    PKG.parent.parent / "cad" / "robot_thi_nghiem.urdf",
+]
+CAD = next((p for p in _CAD_CANDIDATES if p.is_file()), _CAD_CANDIDATES[0])
 OUT_URDF = PKG / "urdf" / "robot_thi_nghiem_gazebo.urdf"
 OUT_SDF = PKG / "urdf" / "robot_thi_nghiem_gazebo.sdf"
 MESH_DIR = (PKG / "meshes").resolve()

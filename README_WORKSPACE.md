@@ -69,10 +69,6 @@ Minh họa điều khiển bằng bàn phím hai **mô hình thật** đang dùn
 | **2 bánh vi sai** | `robot_description` (`robot.urdf.xacro`) | `teaching_robot_teleop` |
 | **4 bánh omni** | `x_omni4wd_description` | `teaching_robot_teleop` |
 
-Nguồn copy:
-- `human_trajectory_prediction_ws/src/robot_description`
-- `omni4wd_ws/src/x_omni4wd_{description,control}`
-
 ## Yêu cầu
 
 ```bash
@@ -156,4 +152,3 @@ robot-teaching-ws/
 - **Diff** trong workspace giảng dạy: lidar Gazebo **tắt mặc định** (`enable_lidar:=false`); vẫn giữ mesh lidar trên thân. Bật lại: `enable_lidar:=true` trong launch.
 - **Omni**: `gazebo_ros_control` + Jacobian X-drive (`cmd_vel_to_omni_wheels.py`) — thêm `linear.y` (strafe).
 - Không copy `diffbot_gazebo` (2.3 GB world) — dùng `teaching_floor.world` nhẹ.
-- Workspace tách biệt `omni4wd_ws` / `human_trajectory_prediction_ws` để mang đi giảng dạy.

@@ -17,3 +17,15 @@ yahboom_rosmaster/
 
 # Keep teaching notes local; do not publish
 docs/
+
+# Local env (setup_noetic.sh)
+/env.sh
+
+# Generated Gazebo URDF/SDF (rebuilt by scripts/setup_noetic.sh)
+src/robot_thi_nghiem_description/urdf/robot_thi_nghiem_gazebo.urdf
+src/robot_thi_nghiem_description/urdf/robot_thi_nghiem_gazebo.sdf
+src/robot_thi_nghiem_description/urdf/robot_thi_nghiem_gazebo_stage*.urdf
+src/robot_thi_nghiem_description/urdf/robot_thi_nghiem_gazebo_stage*.sdf
+
+# Recording logs
+videos/*.log
