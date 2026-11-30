@@ -337,10 +337,10 @@ Package đã được build thành công:
 
 ## 📍 ĐƯỜNG DẪN ĐẦY ĐỦ
 
-- Package root: `~/x_omni4wd_ws/src/x_omni4wd_control/`
-- Executable: `~/x_omni4wd_ws/devel/lib/x_omni4wd_control/xdrive_kinematics_node`
-- Config: `~/x_omni4wd_ws/src/x_omni4wd_control/config/x_omni4wd_control.yaml`
-- Launch: `~/x_omni4wd_ws/src/x_omni4wd_control/launch/x_omni4wd_ros_control.launch`
+- Package root: `<thư mục repo>/src/x_omni4wd_control/`
+- Executable: `<thư mục repo>/devel/lib/x_omni4wd_control/xdrive_kinematics_node`
+- Config: `<thư mục repo>/src/x_omni4wd_control/config/x_omni4wd_control.yaml`
+- Launch: `<thư mục repo>/src/x_omni4wd_control/launch/x_omni4wd_ros_control.launch`
 
 ---
 

@@ -39,7 +39,7 @@ TF: odom → base_link
 ### 1. Build package
 
 ```bash
-cd ~/x_omni4wd_ws
+cd <thư mục repo bạn vừa clone>
 catkin_make
 source devel/setup.bash
 ```

@@ -16,13 +16,13 @@ Simulator mecanum từ [AIRclub-UdeSA/yahboom_rosmaster](https://github.com/AIRc
 ## Vị trí
 
 ```
-~/robot-teaching-ws/yahboom_rosmaster/
+<thư mục repo bạn vừa clone>/yahboom_rosmaster/
 ```
 
 ## Chạy nhanh
 
 ```bash
-cd ~/robot-teaching-ws/yahboom_rosmaster/dockerfiles
+cd <thư mục repo bạn vừa clone>/yahboom_rosmaster/dockerfiles
 
 ./container.sh start          # tạo/khởi động container (một lần)
 ./container.sh build          # rosdep + colcon (đã chạy lần đầu)
@@ -84,7 +84,7 @@ pip3 install --user pynput
 ## Build
 
 ```bash
-cd ~/robot-teaching-ws
+cd <thư mục repo bạn vừa clone>
 catkin_make
 source devel/setup.bash
 ```
@@ -92,7 +92,7 @@ source devel/setup.bash
 ## Chạy — một lệnh (Gazebo + robot + bàn phím)
 
 ```bash
-cd ~/robot-teaching-ws && source devel/setup.bash
+cd <thư mục repo bạn vừa clone> && source devel/setup.bash
 
 # Robot 2 bánh vi sai
 roslaunch teaching_robot_gazebo diffbot_keyboard.launch
