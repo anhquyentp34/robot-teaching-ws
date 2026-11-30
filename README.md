@@ -5,8 +5,8 @@ Ubuntu 20.04 + ROS Noetic + Gazebo Classic.
 Clone this branch as your catkin workspace (or into an existing workspace root):
 
 ```bash
-git clone -b noetic https://github.com/anhquyentp34/robot-teaching-ws.git robot_teaching_ws
-cd robot_teaching_ws
+git clone -b noetic https://github.com/anhquyentp34/robot-teaching-ws.git robot-teaching-ws
+cd robot-teaching-ws
 git lfs pull
 source /opt/ros/noetic/setup.bash
 # catkin expects src/CMakeLists.txt — create if missing:
