@@ -35,6 +35,7 @@ Requirements: Ubuntu 20.04, ROS Noetic under `/opt/ros/noetic`, Git LFS for mesh
 
 | Symptom | Fix |
 |---------|-----|
+| RViz “không lên” / cửa sổ biến mất | Config cũ đặt cửa sổ ở `X=3840` (màn 3). Bản hiện tại đã đưa về màn chính. Nếu vẫn lệch: Alt+Tab tìm **rviz**, hoặc mở lại: `rviz -d $(rospack find robot_thi_nghiem_description)/rviz/stage3.rviz` |
 | RViz black / TF stuck | Gazebo **Space = pause** stops `/clock`. Unpause. |
 | Gazebo hangs at startup | `export GAZEBO_MODEL_DATABASE_URI=""` (set by `env.sh`) |
 | `rospack` / launch cannot find package | Re-run `./scripts/setup_noetic.sh` and `source env.sh` |
