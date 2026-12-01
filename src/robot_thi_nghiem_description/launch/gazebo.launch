@@ -5,11 +5,17 @@
 
     roslaunch robot_thi_nghiem_description gazebo.launch
     stage:=1|2|3 (mặc định 3 = đầy đủ sensor, giống bản trước)
+    world:=default|lab_arena (mặc định default = floor.world cũ)
     Không RViz: use_rviz:=false
     Chỉ xem, không lái: start_teleop:=false
     Không mở cửa sổ Gazebo: gui:=false
+
+    Spawn lab_arena: ưu tiên truyền spawn_x/y/yaw (run_stage.sh đọc arena.yaml).
+    Fallback trong launch phải khớp mặc định arena.yaml (1.0, 1.325, 0.0).
   -->
   <arg name="stage" default="3" doc="1=CAD+caster, 2=+diff drive, 3=+lidar/camera"/>
+  <arg name="world" default="default" doc="default (=floor.world) | lab_arena"/>
+  <arg name="odom_source" default="plugin" doc="plugin | encoder (encoder can SDF *_encoder)"/>
   <arg name="gui" default="true"/>
   <arg name="paused" default="false"/>
   <arg name="use_rviz" default="true"/>
@@ -18,21 +24,41 @@
   <arg name="spawn_delay" default="3.0"/>
   <arg name="max_vx" default="0.35"/>
   <arg name="max_wz" default="1.2"/>
-  <arg name="x" default="0.0"/>
-  <arg name="y" default="0.0"/>
+
+  <!-- Spawn: default floor (0,0,0); lab_arena fallback = arena.yaml mặc định. -->
+  <arg name="spawn_x" default="$(eval 1.0 if arg('world') == 'lab_arena' else 0.0)"/>
+  <arg name="spawn_y" default="$(eval 1.325 if arg('world') == 'lab_arena' else 0.0)"/>
+  <arg name="spawn_yaw" default="$(eval 0.0 if arg('world') == 'lab_arena' else 0.0)"/>
+  <!-- Alias cũ: x/y/yaw — vẫn dùng được; mặc định = spawn_*. -->
+  <arg name="x" default="$(arg spawn_x)"/>
+  <arg name="y" default="$(arg spawn_y)"/>
   <!-- Đáy bánh thấp hơn gốc base_link đúng một bán kính. -->
   <arg name="z" default="0.0325"/>
-  <arg name="yaw" default="0.0"/>
+  <arg name="yaw" default="$(arg spawn_yaw)"/>
 
+  <arg name="model_suffix"
+       default="$(eval '_encoder' if arg('odom_source') == 'encoder' else '')"/>
   <arg name="urdf_file"
-       default="$(find robot_thi_nghiem_description)/urdf/robot_thi_nghiem_gazebo_stage$(arg stage).urdf"/>
+       default="$(find robot_thi_nghiem_description)/urdf/robot_thi_nghiem_gazebo_stage$(arg stage)$(arg model_suffix).urdf"/>
   <arg name="sdf_file"
-       default="$(find robot_thi_nghiem_description)/urdf/robot_thi_nghiem_gazebo_stage$(arg stage).sdf"/>
-  <arg name="rviz_config"
+       default="$(find robot_thi_nghiem_description)/urdf/robot_thi_nghiem_gazebo_stage$(arg stage)$(arg model_suffix).sdf"/>
+
+  <arg name="rviz_config_default"
        default="$(find robot_thi_nghiem_description)/rviz/stage$(arg stage).rviz"/>
+  <arg name="rviz_config_lab"
+       default="$(find robot_thi_nghiem_description)/rviz/lab_arena.rviz"/>
+  <arg name="rviz_config"
+       default="$(eval arg('rviz_config_lab') if arg('world') == 'lab_arena' else arg('rviz_config_default'))"/>
+
+  <arg name="world_file_default"
+       value="$(find robot_thi_nghiem_description)/worlds/floor.world"/>
+  <arg name="world_file_lab"
+       value="$(find robot_thi_nghiem_description)/worlds/lab_arena.world"/>
+  <arg name="world_name"
+       default="$(eval arg('world_file_lab') if arg('world') == 'lab_arena' else arg('world_file_default'))"/>
 
   <include file="$(find gazebo_ros)/launch/empty_world.launch">
-    <arg name="world_name" value="$(find robot_thi_nghiem_description)/worlds/floor.world"/>
+    <arg name="world_name" value="$(arg world_name)"/>
     <arg name="paused" value="$(arg paused)"/>
     <arg name="gui" value="$(arg gui)"/>
     <arg name="use_sim_time" value="true"/>
@@ -61,8 +87,9 @@
   <node if="$(arg use_rviz)" pkg="rviz" type="rviz" name="rviz" output="screen"
         args="-d $(arg rviz_config)"/>
 
-  <!-- Teleop chỉ hữu ích từ stage 2 (có /cmd_vel). -->
-  <node if="$(eval arg('start_teleop') == 'true' and int(arg('stage')) >= 2)"
+  <!-- Teleop chỉ hữu ích từ stage 2 (có /cmd_vel).
+       Dùng bool(arg(...)) — CLI start_teleop:=true thành bool True; default XML là str. -->
+  <node if="$(eval str(arg('start_teleop')).lower() in ['true', '1'] and int(arg('stage')) >= 2)"
         pkg="teaching_robot_teleop" type="robot_keyboard_teleop.py"
         name="robot_keyboard_teleop" output="screen"
         launch-prefix="bash -c 'sleep $(arg teleop_delay); exec $0 $@'">

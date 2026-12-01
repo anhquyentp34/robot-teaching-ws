@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prepare a cloned noetic branch so Gazebo/RViz can run without host-absolute paths.
+# Prepare a cloned noetic branch so Gazebo/RViz/nav can run on any Ubuntu 20.04 machine.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -42,17 +42,23 @@ else
   bad "ROS Noetic missing (/opt/ros/noetic). Install ROS Noetic first, then re-run."
 fi
 
-APT_PKGS=(
-  ros-noetic-gazebo-ros-pkgs
-  ros-noetic-robot-state-publisher
-  ros-noetic-joint-state-publisher
-  ros-noetic-xacro
-  ros-noetic-rviz
-  ros-noetic-teleop-twist-keyboard
-  python3-numpy
-  python3-yaml
-  git-lfs
-)
+# Apt deps (Gazebo + mapping + A*/TEB navigation)
+APT_LIST="$REPO_ROOT/scripts/apt_packages_noetic.txt"
+APT_PKGS=()
+if [[ -f "$APT_LIST" ]]; then
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    [[ -z "$line" || "$line" =~ ^# ]] && continue
+    APT_PKGS+=("$line")
+  done < "$APT_LIST"
+else
+  APT_PKGS=(
+    ros-noetic-gazebo-ros-pkgs
+    ros-noetic-rviz
+    python3-yaml
+    git-lfs
+  )
+  note "Missing $APT_LIST — using minimal fallback list"
+fi
 
 missing=()
 for p in "${APT_PKGS[@]}"; do
@@ -73,6 +79,77 @@ if ((${#missing[@]} > 0)); then
     sudo apt install -y "${missing[@]}"
   else
     echo "(Re-run with --install to run the apt command automatically.)"
+  fi
+fi
+
+# pynput (teleop ban phim) — pip user neu thieu
+if python3 -c "import pynput" 2>/dev/null; then
+  ok "python3 pynput"
+else
+  note "pynput missing (teleop ban phim)"
+  if ((DO_INSTALL)); then
+    python3 -m pip install --user pynput && ok "pip install pynput" || bad "pip install pynput failed"
+  else
+    echo "  pip3 install --user pynput   (or ./scripts/setup_noetic.sh --install)"
+  fi
+fi
+
+# --- Clone ROS stacks vao src/ (navigation, gmapping, TEB, ...) ---
+# Chi khi --install (can git + mang). Danh sach: scripts/src_overlay.repos
+SRC_REPOS="$REPO_ROOT/scripts/src_overlay.repos"
+clone_src_overlay() {
+  local dest url branch commit target
+  [[ -f "$SRC_REPOS" ]] || { bad "Missing $SRC_REPOS"; return 1; }
+  mkdir -p "$REPO_ROOT/src"
+  while read -r dest url branch commit || [[ -n "${dest:-}" ]]; do
+    [[ -z "${dest:-}" || "$dest" =~ ^# ]] && continue
+    target="$REPO_ROOT/src/$dest"
+    if [[ ! -d "$target/.git" ]]; then
+      if [[ -d "$target" ]]; then
+        note "src/$dest exists but is not a git repo — skip clone"
+        continue
+      fi
+      echo "Cloning $dest ($branch @ ${commit:0:8}) -> src/$dest ..."
+      # depth 1 tai tip co the khong chua SHA ghim → clone branch day du roi checkout
+      if ! git clone -b "$branch" "$url" "$target"; then
+        bad "git clone failed: $dest"
+        continue
+      fi
+    fi
+    if [[ -n "${commit:-}" ]]; then
+      if git -C "$target" checkout -q "$commit" 2>/dev/null; then
+        ok "src/$dest @ ${commit:0:8}"
+      else
+        # fetch neu clone cu chua co SHA
+        git -C "$target" fetch --depth 1 origin "$commit" 2>/dev/null || git -C "$target" fetch origin "$branch" || true
+        if git -C "$target" checkout -q "$commit" 2>/dev/null; then
+          ok "src/$dest @ ${commit:0:8}"
+        else
+          bad "checkout $commit failed for $dest"
+        fi
+      fi
+    else
+      ok "src/$dest (no pin)"
+    fi
+  done < "$SRC_REPOS"
+}
+
+if ((DO_INSTALL)); then
+  echo "Cloning third-party stacks into $REPO_ROOT/src ..."
+  clone_src_overlay
+else
+  # Neu chua co overlay: canh bao (van co the dung apt neu da cai san)
+  missing_src=0
+  for d in navigation teb_local_planner slam_gmapping; do
+    if [[ ! -d "$REPO_ROOT/src/$d" ]]; then
+      missing_src=1
+      break
+    fi
+  done
+  if ((missing_src)); then
+    note "Chua co navigation/TEB/gmapping trong src/ — chay: ./scripts/setup_noetic.sh --install"
+  else
+    ok "src overlay (navigation/TEB/gmapping) present"
   fi
 fi
 
@@ -110,9 +187,11 @@ if ((need_lfs_pull)); then
   fi
 fi
 
+PKG="$REPO_ROOT/src/robot_thi_nghiem_description"
+
 # Generate URDF/SDF for current clone path
-BUILD_PY="$REPO_ROOT/src/robot_thi_nghiem_description/scripts/build_gazebo_urdf.py"
-CAD_URDF="$REPO_ROOT/src/robot_thi_nghiem_description/urdf/robot_thi_nghiem.urdf"
+BUILD_PY="$PKG/scripts/build_gazebo_urdf.py"
+CAD_URDF="$PKG/urdf/robot_thi_nghiem.urdf"
 if [[ ! -f "$CAD_URDF" ]]; then
   bad "CAD URDF missing: $CAD_URDF"
 else
@@ -128,6 +207,31 @@ if [[ -f "$BUILD_PY" ]]; then
   fi
 else
   bad "Missing $BUILD_PY"
+fi
+
+WORLD_PY="$PKG/scripts/build_world.py"
+if [[ -f "$WORLD_PY" ]]; then
+  echo "Generating lab_arena.world via build_world.py ..."
+  if python3 "$WORLD_PY"; then
+    ok "Generated worlds/lab_arena.world"
+  else
+    bad "build_world.py failed"
+  fi
+else
+  bad "Missing $WORLD_PY"
+fi
+
+MAP_PY="$PKG/scripts/build_arena_map.py"
+mkdir -p "$PKG/maps"
+if [[ -f "$MAP_PY" ]]; then
+  echo "Generating ground-truth arena map via build_arena_map.py ..."
+  if python3 "$MAP_PY" --out "$PKG/maps/lab_arena_gt"; then
+    ok "Generated $PKG/maps/lab_arena_gt.{pgm,yaml}"
+  else
+    bad "build_arena_map.py failed"
+  fi
+else
+  note "Missing $MAP_PY (optional GT map)"
 fi
 
 # Build overlay so rosrun/roslaunch resolve package scripts
@@ -169,9 +273,11 @@ echo "PASS (${#pass[@]}): ${pass[*]:-}"
 echo "FAIL (${#fail[@]}): ${fail[*]:-}"
 echo "WARN (${#warn[@]}): ${warn[*]:-}"
 echo
-echo "Next:"
+echo "Next (any machine after clone):"
+echo "  ./scripts/setup_noetic.sh --install   # apt + clone stacks vao src/ + build"
 echo "  source $ENV_SH"
-echo "  ./scripts/run_stage.sh 3"
+echo "  ./scripts/run_lab_nav.sh              # Gazebo lab_arena + A*/TEB + RViz 2D Nav Goal"
+echo "Overlay repos: $SRC_REPOS -> $REPO_ROOT/src/{navigation,teb_local_planner,...}"
 
 if ((${#fail[@]} > 0)); then
   exit 1

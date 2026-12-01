@@ -21,11 +21,36 @@ docs/
 # Local env (setup_noetic.sh)
 /env.sh
 
+# catkin toplevel symlink (created by setup_noetic.sh)
+/src/CMakeLists.txt
+
+# Third-party stacks cloned by setup_noetic.sh --install (khong commit)
+/src/navigation/
+/src/navigation_msgs/
+/src/slam_gmapping/
+/src/openslam_gmapping/
+/src/teb_local_planner/
+/src/costmap_converter/
+/src/move_base_flex/
+
 # Generated Gazebo URDF/SDF (rebuilt by scripts/setup_noetic.sh)
 src/robot_thi_nghiem_description/urdf/robot_thi_nghiem_gazebo.urdf
 src/robot_thi_nghiem_description/urdf/robot_thi_nghiem_gazebo.sdf
 src/robot_thi_nghiem_description/urdf/robot_thi_nghiem_gazebo_stage*.urdf
 src/robot_thi_nghiem_description/urdf/robot_thi_nghiem_gazebo_stage*.sdf
+src/robot_thi_nghiem_description/urdf/robot_thi_nghiem_gazebo_stage*_encoder.urdf
+src/robot_thi_nghiem_description/urdf/robot_thi_nghiem_gazebo_stage*_encoder.sdf
+
+# Generated lab arena world (rebuilt by build_world.py / setup_noetic.sh)
+src/robot_thi_nghiem_description/worlds/lab_arena.world
+
+# Generated / saved occupancy maps (student scans stay local)
+/maps/
+src/robot_thi_nghiem_description/maps/*
+!src/robot_thi_nghiem_description/maps/.gitkeep
+# Map GT day hoc (sinh boi build_arena_map; commit de chay nav khong can rebuild)
+!src/robot_thi_nghiem_description/maps/lab_arena_gt.pgm
+!src/robot_thi_nghiem_description/maps/lab_arena_gt.yaml
 
 # Recording logs
 videos/*.log

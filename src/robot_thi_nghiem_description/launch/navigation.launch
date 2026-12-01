@@ -1,0 +1,64 @@
+<?xml version="1.0"?>
+<launch>
+  <!--
+    Dieu huong: map_server + AMCL + move_base (A* + DWA mac dinh).
+    TF: map->odom (AMCL), odom->base_link (diff-drive plugin hoac encoder_sim).
+
+    local_planner:=dwa|teb  (mac dinh dwa — mượt trên Gazebo GUI/laptop)
+    odom_source:=plugin|encoder
+  -->
+  <arg name="map_file"
+       default="$(find robot_thi_nghiem_description)/maps/lab_arena_gt.yaml"/>
+  <arg name="use_rviz" default="true"/>
+  <arg name="odom_source" default="plugin" doc="plugin | encoder"/>
+  <arg name="local_planner" default="dwa" doc="dwa (muot) | teb (nang, de miss tren GUI)"/>
+  <arg name="rviz_config"
+       default="$(find robot_thi_nghiem_description)/rviz/navigation.rviz"/>
+  <arg name="initial_pose_x" default="1.0"/>
+  <arg name="initial_pose_y" default="1.325"/>
+  <arg name="initial_pose_a" default="0.0"/>
+
+  <arg name="odom_topic"
+       default="$(eval '/odom_encoder' if arg('odom_source') == 'encoder' else '/odom')"/>
+
+  <node pkg="map_server" type="map_server" name="map_server" output="screen"
+        args="$(arg map_file)"/>
+
+  <node pkg="amcl" type="amcl" name="amcl" output="screen">
+    <rosparam file="$(find robot_thi_nghiem_description)/config/amcl_params.yaml" command="load"/>
+    <param name="initial_pose_x" value="$(arg initial_pose_x)"/>
+    <param name="initial_pose_y" value="$(arg initial_pose_y)"/>
+    <param name="initial_pose_a" value="$(arg initial_pose_a)"/>
+    <remap from="scan" to="/scan"/>
+    <remap from="odom" to="$(arg odom_topic)"/>
+  </node>
+
+  <node if="$(eval arg('odom_source') == 'encoder')"
+        pkg="robot_thi_nghiem_description" type="encoder_sim.py"
+        name="encoder_sim" output="screen">
+    <rosparam file="$(find robot_thi_nghiem_description)/config/encoder.yaml" command="load"/>
+  </node>
+
+  <node pkg="move_base" type="move_base" respawn="false" name="move_base" output="screen">
+    <rosparam file="$(find robot_thi_nghiem_description)/config/costmap_common_params.yaml" command="load" ns="global_costmap"/>
+    <rosparam file="$(find robot_thi_nghiem_description)/config/costmap_common_params.yaml" command="load" ns="local_costmap"/>
+    <rosparam file="$(find robot_thi_nghiem_description)/config/global_costmap_params.yaml" command="load"/>
+    <rosparam file="$(find robot_thi_nghiem_description)/config/local_costmap_params.yaml" command="load"/>
+    <rosparam file="$(find robot_thi_nghiem_description)/config/global_planner_params.yaml" command="load"/>
+    <rosparam file="$(find robot_thi_nghiem_description)/config/dwa_local_planner_params.yaml" command="load"/>
+    <rosparam file="$(find robot_thi_nghiem_description)/config/teb_local_planner_params.yaml" command="load"/>
+    <rosparam file="$(find robot_thi_nghiem_description)/config/move_base_params.yaml" command="load"/>
+    <!-- Ghi de local planner theo arg -->
+    <param if="$(eval arg('local_planner') == 'teb')"
+           name="base_local_planner" value="teb_local_planner/TebLocalPlannerROS"/>
+    <param if="$(eval arg('local_planner') == 'dwa')"
+           name="base_local_planner" value="dwa_local_planner/DWAPlannerROS"/>
+    <param if="$(eval arg('local_planner') == 'teb')" name="controller_frequency" value="4.0"/>
+    <param if="$(eval arg('local_planner') == 'dwa')" name="controller_frequency" value="10.0"/>
+    <remap from="cmd_vel" to="/cmd_vel"/>
+    <remap from="odom" to="$(arg odom_topic)"/>
+  </node>
+
+  <node if="$(arg use_rviz)" pkg="rviz" type="rviz" name="rviz_navigation" output="screen"
+        args="-d $(arg rviz_config)"/>
+</launch>

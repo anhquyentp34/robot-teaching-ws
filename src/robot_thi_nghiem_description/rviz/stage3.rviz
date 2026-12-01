@@ -3,10 +3,7 @@ Panels:
     Help Height: 70
     Name: Displays
     Property Tree Widget:
-      Expanded:
-        - /TF1/Tree1/odom1
-        - /TF1/Tree1/odom1/base_link1
-        - /TF1/Tree1/odom1/base_link1/camera_link1
+      Expanded: ~
       Splitter Ratio: 0.5
     Tree Height: 292
   - Class: rviz/Selection
@@ -108,14 +105,41 @@ Visualization Manager:
       Update Interval: 0
       Value: true
       Visual Enabled: true
-    - Angle Tolerance: 0.1
+    - Angle Tolerance: 0.10000000149011612
       Class: rviz/Odometry
-      Enabled: true
+      Covariance:
+        Orientation:
+          Alpha: 0.5
+          Color: 255; 255; 127
+          Color Style: Unique
+          Frame: Local
+          Offset: 1
+          Scale: 1
+          Value: true
+        Position:
+          Alpha: 0.30000001192092896
+          Color: 204; 51; 204
+          Scale: 1
+          Value: true
+        Value: true
+      Enabled: false
       Keep: 100
       Name: Odometry
-      Position Tolerance: 0.1
+      Position Tolerance: 0.10000000149011612
+      Queue Size: 10
+      Shape:
+        Alpha: 1
+        Axes Length: 1
+        Axes Radius: 0.10000000149011612
+        Color: 255; 25; 0
+        Head Length: 0.30000001192092896
+        Head Radius: 0.10000000149011612
+        Shaft Length: 1
+        Shaft Radius: 0.05000000074505806
+        Value: Arrow
       Topic: /odom
-      Value: true
+      Unreliable: false
+      Value: false
     - Class: rviz/TF
       Enabled: true
       Filter (blacklist): ""
@@ -286,28 +310,7 @@ Visualization Manager:
       Pitch: 0.6299998164176941
       Target Frame: <Fixed Frame>
       Yaw: 4.72818660736084
-    Saved:
-      DemoVideo:
-        Class: rviz/Orbit
-        Distance: 3.340301275253296
-        Enable Stereo Rendering:
-          Stereo Eye Separation: 0.05999999865889549
-          Stereo Focal Distance: 1
-          Swap Stereo Eyes: false
-          Value: false
-        Field of View: 0.785398006439209
-        Focal Point:
-          X: 1.441156029701233
-          Y: -0.2027297168970108
-          Z: 0.08937495946884155
-        Focal Shape Fixed Size: true
-        Focal Shape Size: 0.05000000074505806
-        Invert Z Axis: false
-        Name: DemoVideo
-        Near Clip Distance: 0.009999999776482582
-        Pitch: 0.6299998164176941
-        Target Frame: <Fixed Frame>
-        Yaw: 4.72818660736084
+    Saved: ~
 Window Geometry:
   CameraRGB:
     collapsed: false
@@ -325,6 +328,6 @@ Window Geometry:
     collapsed: false
   Views:
     collapsed: false
-  Width: 1280
-  X: 0
+  Width: 1920
+  X: 3840
   Y: 0

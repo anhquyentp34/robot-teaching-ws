@@ -9,17 +9,31 @@ STAGE="${1:-}"
 shift || true
 HEADLESS=0
 NO_TELEOP=0
+NO_RVIZ=0
+WORLD="default"
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --headless) HEADLESS=1 ;;
     --no-teleop) NO_TELEOP=1 ;;
+    --no-rviz) NO_RVIZ=1 ;;
+    --world)
+      WORLD="${2:?--world needs default|lab_arena}"
+      shift
+      ;;
+    --world=*)
+      WORLD="${1#--world=}"
+      ;;
     *) echo "Unknown arg: $1" >&2; exit 2 ;;
   esac
   shift
 done
 
 if [[ ! "$STAGE" =~ ^[123]$ ]]; then
-  echo "Usage: $0 <1|2|3> [--headless] [--no-teleop]" >&2
+  echo "Usage: $0 <1|2|3> [--headless] [--no-teleop] [--no-rviz] [--world default|lab_arena]" >&2
+  exit 2
+fi
+if [[ "$WORLD" != "default" && "$WORLD" != "lab_arena" ]]; then
+  echo "world must be default|lab_arena (got: $WORLD)" >&2
   exit 2
 fi
 
@@ -41,11 +55,22 @@ if [[ ! -f "$URDF" || ! -f "$SDF" ]]; then
   exit 1
 fi
 
+if [[ "$WORLD" == "lab_arena" ]]; then
+  WORLD_FILE="$REPO_ROOT/src/robot_thi_nghiem_description/worlds/lab_arena.world"
+  if [[ ! -f "$WORLD_FILE" ]]; then
+    echo "lab_arena.world missing — generating via build_world.py ..."
+    python3 "$REPO_ROOT/src/robot_thi_nghiem_description/scripts/build_world.py"
+  fi
+fi
+
 GUI=true
 USE_RVIZ=true
 START_TELEOP=true
 if ((HEADLESS)); then
   GUI=false
+  USE_RVIZ=false
+fi
+if ((NO_RVIZ)); then
   USE_RVIZ=false
 fi
 if ((NO_TELEOP)) || [[ "$STAGE" == "1" ]]; then
@@ -56,13 +81,30 @@ if [[ "$STAGE" == "1" ]]; then
   START_TELEOP=false
 fi
 
-echo "Launching stage=$STAGE gui=$GUI rviz=$USE_RVIZ teleop=$START_TELEOP"
+LAUNCH_EXTRA=()
+if [[ "$WORLD" == "lab_arena" ]]; then
+  # Đọc spawn từ arena.yaml (nguồn sự thật); fallback launch cũng khớp mặc định.
+  ARENA_YAML="$REPO_ROOT/src/robot_thi_nghiem_description/config/arena.yaml"
+  eval "$(python3 - "$ARENA_YAML" <<'PY'
+import sys, yaml
+cfg = yaml.safe_load(open(sys.argv[1], encoding="utf-8"))
+print(f"SPAWN_X={cfg['spawn_x']}")
+print(f"SPAWN_Y={cfg['spawn_y']}")
+print(f"SPAWN_YAW={cfg['spawn_yaw']}")
+PY
+)"
+  LAUNCH_EXTRA+=("spawn_x:=${SPAWN_X}" "spawn_y:=${SPAWN_Y}" "spawn_yaw:=${SPAWN_YAW}")
+fi
+
+echo "Launching stage=$STAGE world=$WORLD gui=$GUI rviz=$USE_RVIZ teleop=$START_TELEOP"
 echo "Note: in Gazebo GUI, Space = pause (sim clock stops → RViz may look frozen)."
 echo "Motion demo (after spawn): rosrun robot_thi_nghiem_description demo_motion_script.py"
 echo "Or: ./scripts/run_demo.sh"
 
 exec roslaunch robot_thi_nghiem_description gazebo.launch \
   "stage:=${STAGE}" \
+  "world:=${WORLD}" \
   "gui:=${GUI}" \
   "use_rviz:=${USE_RVIZ}" \
-  "start_teleop:=${START_TELEOP}"
+  "start_teleop:=${START_TELEOP}" \
+  "${LAUNCH_EXTRA[@]}"

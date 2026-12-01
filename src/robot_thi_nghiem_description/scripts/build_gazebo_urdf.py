@@ -82,7 +82,8 @@ CAMERA_XYZ = (0.040, 0.0, 0.225)  # giữ (chưa STEP); cũ = mới
 # Intel RealSense D436 — realsenseai.com/products/d436 + trang bán hàng
 CAMERA_SIZE = (0.025, 0.090, 0.025)  # sâu×ngang×cao; cạnh dài theo Y robot
 CAMERA_MASS = 0.075  # kg giả định (hãng chưa công bố khối lượng D436)
-CAMERA_UPDATE_RATE = 30.0
+# 8 Hz đủ dạy; 30 Hz + TEB + Gazebo GUI làm control loop miss hàng giây trên laptop.
+CAMERA_UPDATE_RATE = 8.0
 # Depth FOV ngang 87°; plugin openni chỉ 1 FOV chung — RGB thật 90°×65° không mô
 # riêng. 640×480 (không 848×480/1280) để laptop render mượt khi quay demo.
 CAMERA_HFOV = 1.5184  # 87° depth
@@ -520,7 +521,7 @@ def add_camera(robot):
     sensor = ET.SubElement(gazebo, "sensor", type="depth", name="camera_depth")
     ET.SubElement(sensor, "always_on").text = "true"
     ET.SubElement(sensor, "update_rate").text = f"{CAMERA_UPDATE_RATE:.1f}"
-    ET.SubElement(sensor, "visualize").text = "true"
+    ET.SubElement(sensor, "visualize").text = "false"
     cam_el = ET.SubElement(sensor, "camera")
     ET.SubElement(cam_el, "horizontal_fov").text = f"{CAMERA_HFOV}"
     img = ET.SubElement(cam_el, "image")
@@ -611,7 +612,7 @@ def write_colored_sdf(urdf_path, colors, sdf_path):
         print(f"warning: {len(missing)} mesh không có màu URDF, dùng xám")
 
 
-def build_stage(stage: int):
+def build_stage(stage: int, publish_odom_tf: bool = True, name_suffix: str = ""):
     if stage not in (1, 2, 3):
         raise SystemExit(f"--stage phải là 1|2|3, nhận {stage}")
 
@@ -770,7 +771,7 @@ def build_stage(stage: int):
             "robotBaseFrame": "base_link",
             "publishWheelTF": "false",
             "publishWheelJointState": "false",
-            "publishOdomTF": "true",
+            "publishOdomTF": "true" if publish_odom_tf else "false",
             "odometrySource": "world",
         }
         for key, value in values.items():
@@ -788,8 +789,8 @@ def build_stage(stage: int):
 
     colors = {**colors, **mesh_colors(robot_in)}
 
-    out_urdf = PKG / "urdf" / f"robot_thi_nghiem_gazebo_stage{stage}.urdf"
-    out_sdf = PKG / "urdf" / f"robot_thi_nghiem_gazebo_stage{stage}.sdf"
+    out_urdf = PKG / "urdf" / f"robot_thi_nghiem_gazebo_stage{stage}{name_suffix}.urdf"
+    out_sdf = PKG / "urdf" / f"robot_thi_nghiem_gazebo_stage{stage}{name_suffix}.sdf"
 
     indent(robot_in)
     out_urdf.write_text(
@@ -798,12 +799,12 @@ def build_stage(stage: int):
     )
     print(
         f"wrote {out_urdf} ({out_urdf.stat().st_size} bytes), "
-        f"unique colors={len(set(colors.values()))}"
+        f"unique colors={len(set(colors.values()))}, publishOdomTF={publish_odom_tf}"
     )
     write_colored_sdf(out_urdf, colors, out_sdf)
 
     # Stage 3 ≡ bản mặc định: giữ tên cũ (không _stage) trùng nội dung.
-    if stage == 3:
+    if stage == 3 and not name_suffix:
         shutil.copy2(out_urdf, OUT_URDF)
         shutil.copy2(out_sdf, OUT_SDF)
         print(f"stage 3 → cũng ghi {OUT_URDF.name} và {OUT_SDF.name}")
@@ -823,13 +824,25 @@ def main():
         action="store_true",
         help="Sinh cả stage 1, 2, 3 (bỏ qua --stage)",
     )
+    ap.add_argument(
+        "--publish-odom-tf",
+        type=str,
+        default="true",
+        choices=("true", "false"),
+        help="Diff-drive publishOdomTF (false dung cho odom_source:=encoder)",
+    )
     args = ap.parse_args()
+    pot = args.publish_odom_tf == "true"
     if args.all:
         for s in (1, 2, 3):
             print(f"\n===== BUILD STAGE {s} =====")
-            build_stage(s)
+            build_stage(s, publish_odom_tf=True, name_suffix="")
+        # Ban encoder: stage 3 khong phat TF odom (encoder_sim phat)
+        print("\n===== BUILD STAGE 3 encoder (publishOdomTF=false) =====")
+        build_stage(3, publish_odom_tf=False, name_suffix="_encoder")
     else:
-        build_stage(args.stage)
+        suffix = "" if pot else "_encoder"
+        build_stage(args.stage, publish_odom_tf=pot, name_suffix=suffix)
 
 
 if __name__ == "__main__":

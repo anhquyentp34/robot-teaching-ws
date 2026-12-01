@@ -1,0 +1,16 @@
+# GlobalPlanner — ý ICR2026 (Dijkstra + cost_factor mềm hơn), giữ lethal chuẩn 253.
+# use_grid_path: true vẫn cần trên GT map lab (tránh NO PATH GradientPath).
+GlobalPlanner:
+  allow_unknown: true
+  default_tolerance: 0.10
+  visualize_potential: false
+  use_quadratic: true
+  use_dijkstra: true
+  use_grid_path: true
+  old_navfn_behavior: false
+  lethal_cost: 253
+  neutral_cost: 50
+  cost_factor: 0.8
+  publish_potential: false
+  orientation_mode: 0
+  orientation_window_size: 1

@@ -1,0 +1,22 @@
+# Mo phong encoder 2 banh vi sai (GIẢ ĐỊNH — chua co so encoder that cua robot lab).
+# KHONG dung so omni4wd (banh 0.0635 m, gear 19.2, 13 ppr).
+# Ban kinh / trace lay tu build_gazebo_urdf (WHEEL_RADIUS, WHEEL_SEPARATION) — van GIẢ ĐỊNH so voi STEP.
+
+wheel_radius: 0.0325          # GIẢ ĐỊNH (khop sim CAD hien tai)
+wheel_separation: 0.173       # GIẢ ĐỊNH (khop sim CAD hien tai)
+gear_ratio: 1.0               # GIẢ ĐỊNH (chua do hop so that)
+ppr: 360                      # GIẢ ĐỊNH xung / vong truc banh (truoc gear)
+count_mode: x4                # GIẢ ĐỊNH: x1|x2|x4 (he so nhan xung)
+left_joint: left_wheel_joint
+right_joint: right_wheel_joint
+
+# Nhieu / truot (0 = tat). Bat khi odom_source:=encoder de thu AMCL sua troi.
+tick_noise_std: 0.0           # GIẢ ĐỊNH (xung, Gaussian)
+slip_left: 1.0                # GIẢ ĐỊNH he so quang duong trai (1.0 = khong truot)
+slip_right: 1.0               # GIẢ ĐỊNH
+
+publish_tf: true
+odom_frame: odom
+base_frame: base_link
+odom_topic: /odom_encoder
+rate: 50.0

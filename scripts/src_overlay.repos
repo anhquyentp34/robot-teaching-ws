@@ -1,0 +1,12 @@
+# Third-party ROS 1 stacks cloned into src/ by:
+#   ./scripts/setup_noetic.sh --install
+# Format: <dest> <git_url> <branch> <commit_sha>
+# Commit da ghim 2026-12-01 (may moi checkout dung SHA nay).
+
+navigation https://github.com/ros-planning/navigation.git noetic-devel f44bb1fc2810399165115cc98b530fe4b9397c18
+navigation_msgs https://github.com/ros-planning/navigation_msgs.git ros1 1458402d4f35c82e99b6551d16e2751527434f7a
+slam_gmapping https://github.com/ros-perception/slam_gmapping.git melodic-devel eec86068ceb92ebc433b435fe482db14c562f268
+openslam_gmapping https://github.com/ros-perception/openslam_gmapping.git melodic-devel 5105476edb125bd3e05df3583b5817c486238dec
+teb_local_planner https://github.com/rst-tu-dortmund/teb_local_planner.git noetic-devel 9e55af4724310c34bcfa8cbb3b2783478c1a246a
+costmap_converter https://github.com/rst-tu-dortmund/costmap_converter.git master d1d57b6e6be35a0a9e802de8325d14c399cca9ed
+move_base_flex https://github.com/magazino/move_base_flex.git noetic 43063b9577ea11a122f65b6067ac9c76dfee92f0
