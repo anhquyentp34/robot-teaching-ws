@@ -211,9 +211,12 @@ fi
 
 WORLD_PY="$PKG/scripts/build_world.py"
 if [[ -f "$WORLD_PY" ]]; then
-  echo "Generating lab_arena.world via build_world.py ..."
-  if python3 "$WORLD_PY"; then
-    ok "Generated worlds/lab_arena.world"
+  echo "Generating lab_arena.world (+ obstacles) via build_world.py ..."
+  if python3 "$WORLD_PY" \
+    && python3 "$WORLD_PY" \
+         --yaml "$PKG/config/arena_obstacles.yaml" \
+         --out "$PKG/worlds/lab_arena_obstacles.world"; then
+    ok "Generated worlds/lab_arena.world + lab_arena_obstacles.world"
   else
     bad "build_world.py failed"
   fi

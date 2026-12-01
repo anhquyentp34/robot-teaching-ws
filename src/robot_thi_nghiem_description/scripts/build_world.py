@@ -114,7 +114,7 @@ def static_box_model(
 """
 
 
-def render_sdf(d: dict) -> str:
+def render_sdf(d: dict, obstacles: list | None = None) -> str:
     """SDF 1.6: tường bao (xám xanh) + vách ngăn (cam) — collision + visual."""
     tw, ht, aw, ah = d["tw"], d["ht"], d["aw"], d["ah"]
     half = d["half"]
@@ -126,6 +126,7 @@ def render_sdf(d: dict) -> str:
     # Màu tường bao vs vách ngăn khác nhau để nhìn rõ.
     wall_a, wall_d = "0.45 0.50 0.55 1", "0.55 0.60 0.65 1"
     part_a, part_d = "0.85 0.45 0.15 1", "0.95 0.55 0.20 1"
+    obs_a, obs_d = "0.85 0.15 0.05 1", "0.95 0.25 0.08 1"
 
     parts = []
     # Tường dưới (tim y=0), trên (tim y=ah)
@@ -169,11 +170,24 @@ def render_sdf(d: dict) -> str:
         )
     )
 
+    for i, obs in enumerate(obstacles or []):
+        name = str(obs.get("name") or f"obs_{i+1}")
+        pose = obs.get("pose") or [0.0, 0.0]
+        size = obs.get("size") or [0.15, 0.15, 0.50]
+        if len(pose) < 2 or len(size) < 3:
+            raise SystemExit(f"obstacle {name}: can pose=[x,y] va size=[sx,sy,sz]")
+        sx, sy, sz = float(size[0]), float(size[1]), float(size[2])
+        ox, oy = float(pose[0]), float(pose[1])
+        parts.append(
+            static_box_model(name, ox, oy, sz / 2.0, sx, sy, sz, obs_a, obs_d)
+        )
+
     cam_x = aw / 2.0
     cam_y = ah / 2.0 - 1.8
     cam_z = 2.2
     # Nhìn về tâm sân
     models = "\n".join(parts)
+    n_obs = len(obstacles or [])
     return f"""<?xml version="1.0" ?>
 <sdf version="1.6">
   <world name="lab_arena">
@@ -189,6 +203,7 @@ def render_sdf(d: dict) -> str:
     <!-- Thông thủy trong: x∈[{half},{aw - half}], y∈[{half},{ah - half}]. -->
     <!-- Vách: y∈[{d['part_y_bottom']:.3f},{d['part_y_top']:.3f}], x∈[{d['part_x_left']:.3f},{d['part_x_right']:.3f}]. -->
     <!-- Spawn gợi ý: ({d['spawn_x']}, {d['spawn_y']}, yaw={d['spawn_yaw']}). -->
+    <!-- Vat can: {n_obs} (xem arena.yaml obstacles). -->
 
 {models}
     <physics type="ode">
@@ -210,7 +225,7 @@ def render_sdf(d: dict) -> str:
 def build(yaml_path: Path, out_path: Path) -> dict:
     cfg = load_cfg(yaml_path)
     d = derived(cfg)
-    text = render_sdf(d)
+    text = render_sdf(d, obstacles=cfg.get("obstacles") or [])
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(text, encoding="utf-8")
     print(f"wrote {out_path} ({out_path.stat().st_size} bytes)")

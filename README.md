@@ -2,7 +2,8 @@
 
 Ubuntu 20.04 + ROS Noetic + Gazebo Classic. Experimental robot: `robot_thi_nghiem_description` (stages, lab arena, gmapping, A\*+TEB navigation).
 
-**Hướng dẫn đầy đủ các bài lab (1→5):** [`HUONG_DAN_CAC_BAI_LAB_NOETIC.md`](HUONG_DAN_CAC_BAI_LAB_NOETIC.md)
+**Hướng dẫn đầy đủ các bài lab (1→5):** [`HUONG_DAN_CAC_BAI_LAB_NOETIC.md`](HUONG_DAN_CAC_BAI_LAB_NOETIC.md)  
+**CAD → robot Gazebo (stage 1→3):** [`HUONG_DAN_QUY_TRINH_CAD_SANG_ROBOT.md`](HUONG_DAN_QUY_TRINH_CAD_SANG_ROBOT.md) · `./scripts/demo_cad_to_robot.sh`
 
 ## Chạy trên máy bất kỳ (portable)
 

@@ -43,6 +43,7 @@ src/robot_thi_nghiem_description/urdf/robot_thi_nghiem_gazebo_stage*_encoder.sdf
 
 # Generated lab arena world (rebuilt by build_world.py / setup_noetic.sh)
 src/robot_thi_nghiem_description/worlds/lab_arena.world
+src/robot_thi_nghiem_description/worlds/lab_arena_obstacles.world
 
 # Generated / saved occupancy maps (student scans stay local)
 /maps/

@@ -164,7 +164,7 @@ Visualization Manager:
   Global Options:
     Background Color: 48; 48; 48
     Default Light: true
-    Fixed Frame: odom
+    Fixed Frame: base_link
     Frame Rate: 30
   Name: root
   Tools:
@@ -217,5 +217,5 @@ Window Geometry:
   Views:
     collapsed: false
   Width: 1200
-  X: 2030
-  Y: 65
+  X: 40
+  Y: 40

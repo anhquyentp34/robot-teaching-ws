@@ -1,6 +1,8 @@
 # Sân lab Thầy Tùng — robot thí nghiệm hai bánh vi sai.
-# Đổi số ở đây rồi chạy: python3 scripts/build_world.py
-# (hoặc ./scripts/setup_noetic.sh) để sinh lại worlds/lab_arena.world.
+# Đổi số ở đây rồi chạy:
+#   python3 scripts/build_world.py
+#   python3 scripts/build_world.py --yaml config/arena_obstacles.yaml --out worlds/lab_arena_obstacles.world
+# (hoặc ./scripts/setup_noetic.sh).
 #
 # Hệ tọa độ (nhìn từ trên xuống): x sang phải, y lên trên.
 # Gốc (0,0) = giao TIM tường trái và TIM tường dưới.
@@ -38,6 +40,9 @@ wall_height: 0.5  # GIẢ ĐỊNH
 spawn_x: 1.0  # GIẢ ĐỊNH
 spawn_y: 1.325  # GIẢ ĐỊNH
 spawn_yaw: 0.0  # GIẢ ĐỊNH
+
+# Bai 4 mapping: KHONG vat can (obstacles trong arena_obstacles.yaml).
+obstacles: []
 
 # Ghi chú hình học suy ra (không phải input; build_world.py tính lại):
 #   mặt trong tường trái  x = +wall_thickness/2

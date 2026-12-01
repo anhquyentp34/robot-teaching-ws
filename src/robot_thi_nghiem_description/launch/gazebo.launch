@@ -5,7 +5,7 @@
 
     roslaunch robot_thi_nghiem_description gazebo.launch
     stage:=1|2|3 (mặc định 3 = đầy đủ sensor, giống bản trước)
-    world:=default|lab_arena (mặc định default = floor.world cũ)
+    world:=default|lab_arena|lab_arena_obstacles (default = floor.world)
     Không RViz: use_rviz:=false
     Chỉ xem, không lái: start_teleop:=false
     Không mở cửa sổ Gazebo: gui:=false
@@ -14,8 +14,10 @@
     Fallback trong launch phải khớp mặc định arena.yaml (1.0, 1.325, 0.0).
   -->
   <arg name="stage" default="3" doc="1=CAD+caster, 2=+diff drive, 3=+lidar/camera"/>
-  <arg name="world" default="default" doc="default (=floor.world) | lab_arena"/>
+  <arg name="world" default="default" doc="default | lab_arena | lab_arena_obstacles"/>
   <arg name="odom_source" default="plugin" doc="plugin | encoder (encoder can SDF *_encoder)"/>
+  <!-- true = bỏ plugin Gazebo camera, chạy realsense2_camera (USB thật). -->
+  <arg name="use_realsense" default="false"/>
   <arg name="gui" default="true"/>
   <arg name="paused" default="false"/>
   <arg name="use_rviz" default="true"/>
@@ -25,10 +27,10 @@
   <arg name="max_vx" default="0.35"/>
   <arg name="max_wz" default="1.2"/>
 
-  <!-- Spawn: default floor (0,0,0); lab_arena fallback = arena.yaml mặc định. -->
-  <arg name="spawn_x" default="$(eval 1.0 if arg('world') == 'lab_arena' else 0.0)"/>
-  <arg name="spawn_y" default="$(eval 1.325 if arg('world') == 'lab_arena' else 0.0)"/>
-  <arg name="spawn_yaw" default="$(eval 0.0 if arg('world') == 'lab_arena' else 0.0)"/>
+  <!-- Spawn: default floor (0,0,0); lab_* fallback = arena.yaml mặc định. -->
+  <arg name="spawn_x" default="$(eval 1.0 if (arg('world') == 'lab_arena' or arg('world') == 'lab_arena_obstacles') else 0.0)"/>
+  <arg name="spawn_y" default="$(eval 1.325 if (arg('world') == 'lab_arena' or arg('world') == 'lab_arena_obstacles') else 0.0)"/>
+  <arg name="spawn_yaw" default="$(eval 0.0 if (arg('world') == 'lab_arena' or arg('world') == 'lab_arena_obstacles') else 0.0)"/>
   <!-- Alias cũ: x/y/yaw — vẫn dùng được; mặc định = spawn_*. -->
   <arg name="x" default="$(arg spawn_x)"/>
   <arg name="y" default="$(arg spawn_y)"/>
@@ -37,7 +39,7 @@
   <arg name="yaw" default="$(arg spawn_yaw)"/>
 
   <arg name="model_suffix"
-       default="$(eval '_encoder' if arg('odom_source') == 'encoder' else '')"/>
+       default="$(eval '_encoder' if arg('odom_source') == 'encoder' else ('_realsense' if str(arg('use_realsense')).lower() in ['true', '1'] and int(arg('stage')) >= 3 else ''))"/>
   <arg name="urdf_file"
        default="$(find robot_thi_nghiem_description)/urdf/robot_thi_nghiem_gazebo_stage$(arg stage)$(arg model_suffix).urdf"/>
   <arg name="sdf_file"
@@ -48,14 +50,16 @@
   <arg name="rviz_config_lab"
        default="$(find robot_thi_nghiem_description)/rviz/lab_arena.rviz"/>
   <arg name="rviz_config"
-       default="$(eval arg('rviz_config_lab') if arg('world') == 'lab_arena' else arg('rviz_config_default'))"/>
+       default="$(eval arg('rviz_config_lab') if (arg('world') == 'lab_arena' or arg('world') == 'lab_arena_obstacles') else arg('rviz_config_default'))"/>
 
   <arg name="world_file_default"
        value="$(find robot_thi_nghiem_description)/worlds/floor.world"/>
   <arg name="world_file_lab"
        value="$(find robot_thi_nghiem_description)/worlds/lab_arena.world"/>
+  <arg name="world_file_lab_obs"
+       value="$(find robot_thi_nghiem_description)/worlds/lab_arena_obstacles.world"/>
   <arg name="world_name"
-       default="$(eval arg('world_file_lab') if arg('world') == 'lab_arena' else arg('world_file_default'))"/>
+       default="$(eval arg('world_file_lab_obs') if arg('world') == 'lab_arena_obstacles' else (arg('world_file_lab') if arg('world') == 'lab_arena' else arg('world_file_default')))"/>
 
   <include file="$(find gazebo_ros)/launch/empty_world.launch">
     <arg name="world_name" value="$(arg world_name)"/>
@@ -105,4 +109,8 @@
     <param name="wz_ccw" value="$(arg max_wz)"/>
     <param name="wz_cw" value="$(arg max_wz)"/>
   </node>
+
+  <!-- Driver USB thật (realsense2_camera). Cần model *_realsense (không plugin openni). -->
+  <include if="$(eval str(arg('use_realsense')).lower() in ['true', '1'] and int(arg('stage')) >= 3)"
+           file="$(find robot_thi_nghiem_description)/launch/realsense_d436.launch"/>
 </launch>

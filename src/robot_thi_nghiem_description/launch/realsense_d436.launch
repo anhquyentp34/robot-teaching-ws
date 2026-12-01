@@ -1,0 +1,55 @@
+<?xml version="1.0"?>
+<launch>
+  <!--
+    Driver that: realsense2_camera (librealsense) cho RealSense D436.
+
+    Gan TF vao camera_link cua robot (URDF stage3_realsense).
+    Driver phat frame con: camera_depth_optical_frame, camera_color_optical_frame.
+
+    Luu y SDK: D436 can librealsense >= 2.57.7. Goi ROS Noetic apt thuong
+    la 2.50 (chay duoc D435/D435i cung form).
+
+    Vi du: run_realsense.sh hoac run_stage.sh 3 use_realsense:=true
+  -->
+  <arg name="serial_no" default="" doc="Serial USB; empty = first camera"/>
+  <arg name="usb_port_id" default=""/>
+  <arg name="camera" default="camera"/>
+  <!-- base_frame_id = camera_link (khop URDF robot). -->
+  <arg name="tf_prefix" default="$(arg camera)"/>
+  <arg name="enable_pointcloud" default="true"/>
+  <arg name="align_depth" default="true"/>
+  <arg name="enable_sync" default="true"/>
+  <arg name="enable_gyro" default="true"/>
+  <arg name="enable_accel" default="true"/>
+  <arg name="depth_width" default="640"/>
+  <arg name="depth_height" default="480"/>
+  <arg name="color_width" default="640"/>
+  <arg name="color_height" default="480"/>
+  <arg name="depth_fps" default="30"/>
+  <arg name="color_fps" default="30"/>
+  <arg name="initial_reset" default="false"/>
+  <arg name="wait_for_device_timeout" default="15.0"/>
+
+  <include file="$(find realsense2_camera)/launch/rs_camera.launch">
+    <arg name="serial_no" value="$(arg serial_no)"/>
+    <arg name="usb_port_id" value="$(arg usb_port_id)"/>
+    <arg name="camera" value="$(arg camera)"/>
+    <arg name="tf_prefix" value="$(arg tf_prefix)"/>
+    <arg name="enable_pointcloud" value="$(arg enable_pointcloud)"/>
+    <arg name="align_depth" value="$(arg align_depth)"/>
+    <arg name="enable_sync" value="$(arg enable_sync)"/>
+    <arg name="enable_gyro" value="$(arg enable_gyro)"/>
+    <arg name="enable_accel" value="$(arg enable_accel)"/>
+    <arg name="enable_depth" value="true"/>
+    <arg name="enable_color" value="true"/>
+    <arg name="depth_width" value="$(arg depth_width)"/>
+    <arg name="depth_height" value="$(arg depth_height)"/>
+    <arg name="color_width" value="$(arg color_width)"/>
+    <arg name="color_height" value="$(arg color_height)"/>
+    <arg name="depth_fps" value="$(arg depth_fps)"/>
+    <arg name="color_fps" value="$(arg color_fps)"/>
+    <arg name="publish_tf" value="true"/>
+    <arg name="initial_reset" value="$(arg initial_reset)"/>
+    <arg name="wait_for_device_timeout" value="$(arg wait_for_device_timeout)"/>
+  </include>
+</launch>

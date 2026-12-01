@@ -84,13 +84,17 @@ CAMERA_SIZE = (0.025, 0.090, 0.025)  # sâu×ngang×cao; cạnh dài theo Y robo
 CAMERA_MASS = 0.075  # kg giả định (hãng chưa công bố khối lượng D436)
 # 8 Hz đủ dạy; 30 Hz + TEB + Gazebo GUI làm control loop miss hàng giây trên laptop.
 CAMERA_UPDATE_RATE = 8.0
-# Depth FOV ngang 87°; plugin openni chỉ 1 FOV chung — RGB thật 90°×65° không mô
-# riêng. 640×480 (không 848×480/1280) để laptop render mượt khi quay demo.
+# Depth FOV ngang 87°; RGB FOV ngang 90° (D436). Sim dùng plugin PAL
+# librealsense_gazebo_plugin (color + depth + ired1/2), không openni.
+# 640×480 + 8 Hz: laptop render mượt khi quay demo (thật tới 1280×720 / 90).
 CAMERA_HFOV = 1.5184  # 87° depth
+CAMERA_COLOR_HFOV = 1.5708  # 90° RGB
 CAMERA_WIDTH = 640
 CAMERA_HEIGHT = 480
 CAMERA_NEAR = 0.28  # Min-Z ~0.28 m (bán hàng); datasheet cũng ghi ~0.2 m
 CAMERA_FAR = 3.0  # tầm lý tưởng tới 3 m; không có max chính thức
+# prefix sensor Gazebo = "camera" → tên sensor cameracolor/cameradepth/...
+CAMERA_RS_PREFIX = "camera"
 
 # Khối lượng thân CAD gốc (trước khi tách caster); CoM sẽ cập nhật khi gắn sensor.
 BASE_MASS = 2.5
@@ -486,13 +490,62 @@ def add_lidar(robot):
     return LIDAR_XYZ
 
 
-def add_camera(robot):
-    """RealSense D436: frame + optical + depth plugin. Hình CAD đã có trên base — không visual trùng."""
+def _add_optical_child(robot, parent_link, frame_name, optical_name, y_offset=0.0):
+    """Link frame + optical (rpy optical ROS) gắn vào parent."""
+    frame = ET.SubElement(robot, "link", name=frame_name)
+    frame.append(inertial(1e-4, 1e-8, 1e-8, 1e-8))
+    j = ET.SubElement(robot, "joint", name=f"{frame_name}_joint", type="fixed")
+    ET.SubElement(j, "parent", link=parent_link)
+    ET.SubElement(j, "child", link=frame_name)
+    ET.SubElement(j, "origin", xyz=f"0 {y_offset:.4f} 0", rpy="0 0 0")
+
+    opt = ET.SubElement(robot, "link", name=optical_name)
+    opt.append(inertial(1e-4, 1e-8, 1e-8, 1e-8))
+    oj = ET.SubElement(robot, "joint", name=f"{optical_name}_joint", type="fixed")
+    ET.SubElement(oj, "parent", link=frame_name)
+    ET.SubElement(oj, "child", link=optical_name)
+    ET.SubElement(
+        oj,
+        "origin",
+        xyz="0 0 0",
+        rpy=f"{-math.pi / 2:.8f} 0 {-math.pi / 2:.8f}",
+    )
+
+
+def _gazebo_rs_camera_sensor(parent, name, sensor_type, hfov, img_format=None):
+    """Một sensor color/IR/depth cho plugin PAL RealSense."""
+    sensor = ET.SubElement(parent, "sensor", type=sensor_type, name=name)
+    ET.SubElement(sensor, "always_on").text = "true"
+    ET.SubElement(sensor, "update_rate").text = f"{CAMERA_UPDATE_RATE:.1f}"
+    ET.SubElement(sensor, "visualize").text = "false"
+    cam_el = ET.SubElement(sensor, "camera")
+    ET.SubElement(cam_el, "horizontal_fov").text = f"{hfov}"
+    img = ET.SubElement(cam_el, "image")
+    ET.SubElement(img, "width").text = str(CAMERA_WIDTH)
+    ET.SubElement(img, "height").text = str(CAMERA_HEIGHT)
+    if img_format:
+        ET.SubElement(img, "format").text = img_format
+    clip = ET.SubElement(cam_el, "clip")
+    ET.SubElement(clip, "near").text = f"{CAMERA_NEAR}"
+    ET.SubElement(clip, "far").text = f"{CAMERA_FAR}"
+    return sensor
+
+
+def add_camera(robot, mode="sim"):
+    """Gá camera_link trên base.
+
+    mode=sim  — frame optical + plugin Gazebo PAL librealsense_gazebo_plugin
+                (color/depth/infra, topic kiểu RealSense).
+    mode=real — chỉ camera_link; optical/TF/topic do realsense2_camera (USB).
+    Hình CAD camera đã có trên base — không visual trùng.
+    """
+    if mode not in ("sim", "real"):
+        raise SystemExit(f"camera mode phải là sim|real, nhận {mode}")
+
     sx, sy, sz = CAMERA_SIZE
     ixx, iyy, izz = box_inertia(CAMERA_MASS, sx, sy, sz)
     cam = ET.SubElement(robot, "link", name="camera_link")
     cam.append(inertial(CAMERA_MASS, ixx, iyy, izz))
-    # Không gắn hộp minh họa: mesh camera đã nằm trong CAD base_link_*.
 
     joint = ET.SubElement(robot, "joint", name="camera_joint", type="fixed")
     ET.SubElement(joint, "parent", link="base_link")
@@ -504,56 +557,84 @@ def add_camera(robot):
         rpy="0 0 0",
     )
 
+    if mode == "real":
+        robot.insert(
+            0,
+            ET.Comment(
+                " Camera D436: camera_link = diem gan; driver USB = "
+                "realsense2_camera (tf_prefix=camera). Khong plugin Gazebo."
+            ),
+        )
+        return CAMERA_XYZ
+
+    # Frame nominal (D430 baseline 50 mm): infra2 lệch −0.05 m theo Y; color +0.015.
+    _add_optical_child(robot, "camera_link", "camera_depth_frame", "camera_depth_optical_frame")
+    _add_optical_child(
+        robot, "camera_link", "camera_infra1_frame", "camera_infra1_optical_frame", 0.0
+    )
+    _add_optical_child(
+        robot, "camera_link", "camera_infra2_frame", "camera_infra2_optical_frame", -0.05
+    )
+    _add_optical_child(
+        robot, "camera_link", "camera_color_frame", "camera_color_optical_frame", 0.015
+    )
+    # Alias cũ cho RViz/lab: camera_optical_link = depth optical.
     opt = ET.SubElement(robot, "link", name="camera_optical_link")
     opt.append(inertial(1e-4, 1e-8, 1e-8, 1e-8))
     opt_joint = ET.SubElement(robot, "joint", name="camera_optical_joint", type="fixed")
-    ET.SubElement(opt_joint, "parent", link="camera_link")
+    ET.SubElement(opt_joint, "parent", link="camera_depth_optical_frame")
     ET.SubElement(opt_joint, "child", link="camera_optical_link")
-    # Optical: z phía trước, x phải, y xuống — rpy = (-π/2, 0, -π/2)
-    ET.SubElement(
-        opt_joint,
-        "origin",
-        xyz="0 0 0",
-        rpy=f"{-math.pi / 2:.8f} 0 {-math.pi / 2:.8f}",
-    )
+    ET.SubElement(opt_joint, "origin", xyz="0 0 0", rpy="0 0 0")
 
+    # Sensor names = prefix + {color,ired1,ired2,depth} (PAL RealSensePlugin).
+    pfx = CAMERA_RS_PREFIX
     gazebo = ET.SubElement(robot, "gazebo", reference="camera_link")
-    sensor = ET.SubElement(gazebo, "sensor", type="depth", name="camera_depth")
-    ET.SubElement(sensor, "always_on").text = "true"
-    ET.SubElement(sensor, "update_rate").text = f"{CAMERA_UPDATE_RATE:.1f}"
-    ET.SubElement(sensor, "visualize").text = "false"
-    cam_el = ET.SubElement(sensor, "camera")
-    ET.SubElement(cam_el, "horizontal_fov").text = f"{CAMERA_HFOV}"
-    img = ET.SubElement(cam_el, "image")
-    ET.SubElement(img, "width").text = str(CAMERA_WIDTH)
-    ET.SubElement(img, "height").text = str(CAMERA_HEIGHT)
-    ET.SubElement(img, "format").text = "R8G8B8"
-    clip = ET.SubElement(cam_el, "clip")
-    ET.SubElement(clip, "near").text = f"{CAMERA_NEAR}"
-    ET.SubElement(clip, "far").text = f"{CAMERA_FAR}"
-    plugin = ET.SubElement(
-        sensor,
-        "plugin",
-        name="camera_controller",
-        filename="libgazebo_ros_openni_kinect.so",
+    _gazebo_rs_camera_sensor(
+        gazebo, f"{pfx}color", "camera", CAMERA_COLOR_HFOV, "RGB_INT8"
     )
-    ET.SubElement(plugin, "alwaysOn").text = "true"
-    ET.SubElement(plugin, "updateRate").text = f"{CAMERA_UPDATE_RATE:.1f}"
-    ET.SubElement(plugin, "cameraName").text = "camera"
-    ET.SubElement(plugin, "imageTopicName").text = "rgb/image_raw"
-    ET.SubElement(plugin, "cameraInfoTopicName").text = "rgb/camera_info"
-    ET.SubElement(plugin, "depthImageTopicName").text = "depth/image_raw"
-    ET.SubElement(plugin, "depthImageCameraInfoTopicName").text = "depth/camera_info"
-    ET.SubElement(plugin, "pointCloudTopicName").text = "depth/points"
-    ET.SubElement(plugin, "frameName").text = "camera_optical_link"
-    ET.SubElement(plugin, "pointCloudCutoff").text = f"{CAMERA_NEAR}"
-    ET.SubElement(plugin, "pointCloudCutoffMax").text = f"{CAMERA_FAR}"
-    ET.SubElement(plugin, "hackBaseline").text = "0.05"
-    ET.SubElement(plugin, "distortionK1").text = "0.0"
-    ET.SubElement(plugin, "distortionK2").text = "0.0"
-    ET.SubElement(plugin, "distortionK3").text = "0.0"
-    ET.SubElement(plugin, "distortionT1").text = "0.0"
-    ET.SubElement(plugin, "distortionT2").text = "0.0"
+    _gazebo_rs_camera_sensor(
+        gazebo, f"{pfx}ired1", "camera", CAMERA_HFOV, "L_INT8"
+    )
+    _gazebo_rs_camera_sensor(
+        gazebo, f"{pfx}ired2", "camera", CAMERA_HFOV, "L_INT8"
+    )
+    _gazebo_rs_camera_sensor(gazebo, f"{pfx}depth", "depth", CAMERA_HFOV)
+
+    # Model plugin: NodeHandle = plugin name → /camera/...
+    plugin_host = ET.SubElement(robot, "gazebo")
+    plugin = ET.SubElement(
+        plugin_host,
+        "plugin",
+        name="camera",
+        filename="librealsense_gazebo_plugin.so",
+    )
+    rate = f"{CAMERA_UPDATE_RATE:.1f}"
+    fields = {
+        "prefix": pfx,
+        "depthUpdateRate": rate,
+        "colorUpdateRate": rate,
+        "infraredUpdateRate": rate,
+        "depthTopicName": "depth/image_raw",
+        "depthCameraInfoTopicName": "depth/camera_info",
+        "colorTopicName": "color/image_raw",
+        "colorCameraInfoTopicName": "color/camera_info",
+        "infrared1TopicName": "infra1/image_raw",
+        "infrared1CameraInfoTopicName": "infra1/camera_info",
+        "infrared2TopicName": "infra2/image_raw",
+        "infrared2CameraInfoTopicName": "infra2/camera_info",
+        "colorOpticalframeName": "camera_color_optical_frame",
+        "depthOpticalframeName": "camera_depth_optical_frame",
+        "infrared1OpticalframeName": "camera_infra1_optical_frame",
+        "infrared2OpticalframeName": "camera_infra2_optical_frame",
+        "rangeMinDepth": f"{CAMERA_NEAR}",
+        "rangeMaxDepth": f"{CAMERA_FAR}",
+        "pointCloud": "true",
+        "pointCloudTopicName": "depth/points",
+        "pointCloudCutoff": f"{CAMERA_NEAR}",
+        "pointCloudCutoffMax": f"{CAMERA_FAR}",
+    }
+    for key, value in fields.items():
+        ET.SubElement(plugin, key).text = value
     return CAMERA_XYZ
 
 
@@ -612,9 +693,18 @@ def write_colored_sdf(urdf_path, colors, sdf_path):
         print(f"warning: {len(missing)} mesh không có màu URDF, dùng xám")
 
 
-def build_stage(stage: int, publish_odom_tf: bool = True, name_suffix: str = ""):
+def build_stage(
+    stage: int,
+    publish_odom_tf: bool = True,
+    name_suffix: str = "",
+    camera_mode: str = "sim",
+):
     if stage not in (1, 2, 3):
         raise SystemExit(f"--stage phải là 1|2|3, nhận {stage}")
+    if camera_mode not in ("sim", "real"):
+        raise SystemExit(f"camera_mode phải là sim|real, nhận {camera_mode}")
+    if camera_mode == "real" and stage < 3:
+        raise SystemExit("camera_mode=real chỉ dùng với stage 3")
 
     robot_in = ET.parse(CAD).getroot()
     for link in robot_in.findall("link"):
@@ -671,7 +761,7 @@ def build_stage(stage: int, publish_odom_tf: bool = True, name_suffix: str = "")
     # Sensor (stage ≥ 3): fixed joints — sau absorb CAD; không gộp vào base.
     if stage >= 3:
         add_lidar(robot_in)
-        add_camera(robot_in)
+        add_camera(robot_in, mode=camera_mode)
 
     com_parts = [
         (BASE_MASS, *BASE_COM),
@@ -687,12 +777,16 @@ def build_stage(stage: int, publish_odom_tf: bool = True, name_suffix: str = "")
             [
                 (LIDAR_MASS, *LIDAR_XYZ),
                 (CAMERA_MASS, *CAMERA_XYZ),
-                (1e-4, *CAMERA_XYZ),
             ]
         )
+        if camera_mode == "sim":
+            # depth/infra1/infra2/color frames + opticals + alias camera_optical_link
+            for _ in range(9):
+                com_parts.append((1e-4, *CAMERA_XYZ))
         print(
             f"sensors: lidar@{LIDAR_XYZ} camera@{CAMERA_XYZ} "
-            f"(suy bbox CAD, cần đối chiếu STEP)"
+            f"mode={camera_mode} plugin=realsense_gazebo "
+            f"(suy bbox CAD, can doi chieu STEP)"
         )
     else:
         print(f"stage {stage}: không gắn lidar/camera")
@@ -831,18 +925,44 @@ def main():
         choices=("true", "false"),
         help="Diff-drive publishOdomTF (false dung cho odom_source:=encoder)",
     )
+    ap.add_argument(
+        "--camera",
+        type=str,
+        default="sim",
+        choices=("sim", "real"),
+        help="sim=plugin Gazebo; real=chỉ gá camera_link cho realsense2_camera",
+    )
     args = ap.parse_args()
     pot = args.publish_odom_tf == "true"
     if args.all:
         for s in (1, 2, 3):
             print(f"\n===== BUILD STAGE {s} =====")
-            build_stage(s, publish_odom_tf=True, name_suffix="")
+            build_stage(s, publish_odom_tf=True, name_suffix="", camera_mode="sim")
         # Ban encoder: stage 3 khong phat TF odom (encoder_sim phat)
         print("\n===== BUILD STAGE 3 encoder (publishOdomTF=false) =====")
-        build_stage(3, publish_odom_tf=False, name_suffix="_encoder")
+        build_stage(3, publish_odom_tf=False, name_suffix="_encoder", camera_mode="sim")
+        # Ban hardware: lidar Gazebo + điểm gắn RealSense (không plugin openni)
+        print("\n===== BUILD STAGE 3 realsense (camera_mode=real) =====")
+        build_stage(3, publish_odom_tf=True, name_suffix="_realsense", camera_mode="real")
     else:
-        suffix = "" if pot else "_encoder"
-        build_stage(args.stage, publish_odom_tf=pot, name_suffix=suffix)
+        if args.camera == "real":
+            if args.stage != 3:
+                raise SystemExit("--camera real chỉ với --stage 3")
+            suffix = "_realsense" if pot else "_realsense_encoder"
+            build_stage(
+                args.stage,
+                publish_odom_tf=pot,
+                name_suffix=suffix,
+                camera_mode="real",
+            )
+        else:
+            suffix = "" if pot else "_encoder"
+            build_stage(
+                args.stage,
+                publish_odom_tf=pot,
+                name_suffix=suffix,
+                camera_mode="sim",
+            )
 
 
 if __name__ == "__main__":
