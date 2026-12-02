@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Chạy nhanh stage 1|2|3 trên ROS 2 Jazzy:  demo_stages.sh <stage> [world]
+# Quick launch of stage 1|2|3 on ROS 2 Jazzy:  demo_stages.sh <stage> [world]
 set -euo pipefail
 STAGE="${1:-3}"
 WORLD="${2:-default}"

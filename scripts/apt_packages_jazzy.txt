@@ -1,4 +1,4 @@
-# Ubuntu 24.04 + ROS 2 Jazzy + Gazebo Harmonic — gói apt cho robot-teaching-ws (nhánh jazzy)
+# Ubuntu 24.04 + ROS 2 Jazzy + Gazebo Harmonic — apt packages for robot-teaching-ws (jazzy branch)
 ros-jazzy-desktop
 ros-jazzy-ros-gz
 ros-jazzy-ros-gz-sim

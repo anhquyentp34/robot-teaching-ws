@@ -1,11 +1,11 @@
-"""SLAM slam_toolbox (online async) trên robot thí nghiệm — bài 4 (mapping).
+"""SLAM slam_toolbox (online async) on the experimental robot — lab 4 (mapping).
 
-Điều kiện: Gazebo đang chạy stage 3 (có /scan, /odom, TF odom->base_link).
-Theo mẫu DiffBot: T1 = Gazebo KHÔNG RViz (gazebo.launch.py use_rviz:=false),
-T2 = launch này (tự mở RViz2 mapping.rviz: Fixed Frame=map, Map=/map).
+Prerequisite: Gazebo is running stage 3 (/scan, /odom, TF odom->base_link available).
+Following the DiffBot pattern: T1 = Gazebo WITHOUT RViz (gazebo.launch.py use_rviz:=false),
+T2 = this launch file (opens RViz2 mapping.rviz itself: Fixed Frame=map, Map=/map).
 
   ros2 launch robot_thi_nghiem_description mapping.launch.py
-  # lưu map:
+  # save the map:
   ros2 run nav2_map_server map_saver_cli -f maps/lab_arena
 """
 from pathlib import Path

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gửi một NavigateToPose goal (frame map) tới Nav2 — thử A* + controller không cần RViz.
+"""Send a NavigateToPose goal (map frame) to Nav2 — try A* + the controller without RViz.
 
   ros2 run robot_thi_nghiem_description send_nav_goal.py 1.4 1.3 0.0
 """

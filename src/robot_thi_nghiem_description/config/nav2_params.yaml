@@ -1,10 +1,10 @@
-# Nav2 (Jazzy) cho robot thi nghiem — bai 5. Tuong ung Noetic move_base:
-#   AMCL      (pose khoi tao = spawn arena.yaml; navigation.launch.py ghi de qua initial_pose_*)
-#   NavFn A*  (use_astar: true) thay global_planner
-#   Controller: RPP Regulated Pure Pursuit (allow_reversing=false) — thay TEB (Jazzy khong co TEB). MAC DINH, da kiem thu.
-# Footprint/toc do/inflation: sua truc tiep o day (robot lab nho, san 2x2 m).
-# Inflation 0.25 / scaling 3.0: giu duong di giua loi vao 0.50 m va hanh lang 0.60 m.
-# Chon file: navigation.launch.py controller:=rpp|dwb
+# Nav2 (Jazzy) for the experimental robot — lab 5. Equivalent to Noetic move_base:
+#   AMCL      (initial pose = spawn from arena.yaml; navigation.launch.py overrides it via initial_pose_*)
+#   NavFn A*  (use_astar: true) replaces global_planner
+#   Controller: RPP Regulated Pure Pursuit (allow_reversing=false) — replaces TEB (Jazzy has no TEB). DEFAULT, tested.
+# Footprint/speed/inflation: edit directly here (small lab robot, 2x2 m arena).
+# Inflation 0.25 / scaling 3.0: keeps the path centered in the 0.50 m entrance and the 0.60 m corridor.
+# File selection: navigation.launch.py controller:=rpp|dwb
 amcl:
   ros__parameters:
     alpha1: 0.2

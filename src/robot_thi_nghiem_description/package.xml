@@ -3,7 +3,7 @@
 <package format="3">
   <name>robot_thi_nghiem_description</name>
   <version>0.3.0</version>
-  <description>Robot thi nghiem ROS 2 Jazzy (Ubuntu 24.04, Gazebo Harmonic): stage 1-3, mapping slam_toolbox, navigation Nav2.</description>
+  <description>Experimental robot for ROS 2 Jazzy (Ubuntu 24.04, Gazebo Harmonic): stage 1-3, mapping slam_toolbox, navigation Nav2.</description>
   <maintainer email="maintainer@example.com">quyenanhpt</maintainer>
   <license>BSD</license>
   <buildtool_depend>ament_cmake</buildtool_depend>

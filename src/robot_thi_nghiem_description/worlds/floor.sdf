@@ -1,5 +1,5 @@
 <?xml version="1.0" ?>
-<!-- Noetic floor.world cho gz-sim: sàn + vật cản mẫu, không cần Fuel (offline). -->
+<!-- Noetic floor.world ported to gz-sim: floor + sample obstacles, no Fuel needed (offline). -->
 <sdf version="1.9">
   <world name="robot_thi_nghiem_floor">
     <physics name="1ms" type="dart">

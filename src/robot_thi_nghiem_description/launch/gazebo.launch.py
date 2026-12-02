@@ -1,16 +1,16 @@
-"""Gazebo Harmonic (gz-sim) + ros_gz_bridge + RViz2 + robot thí nghiệm (mesh CAD).
+"""Gazebo Harmonic (gz-sim) + ros_gz_bridge + RViz2 + experimental robot (CAD meshes).
 
   ros2 launch robot_thi_nghiem_description gazebo.launch.py stage:=3 world:=lab_arena
 
-Tham số:
-  stage:=1|2|3        1=CAD+caster, 2=+diff drive, 3=+lidar C1 +camera D436 (mặc định 3)
+Parameters:
+  stage:=1|2|3        1=CAD+caster, 2=+diff drive, 3=+lidar C1 +camera D436 (default 3)
   world:=default|lab_arena|lab_arena_obstacles   (default = floor.sdf)
   use_rviz:=true|false
-  gui:=true|false     false = chỉ gz server (không cửa sổ Gazebo)
-  headless_rendering:=true   (server không GPU/màn hình, vd Docker/CI)
-  spawn_x/spawn_y/spawn_yaw   mặc định: lab_* = (1.0, 1.325, 0.0), default = (0, 0, 0)
+  gui:=true|false     false = gz server only (no Gazebo window)
+  headless_rendering:=true   (server without GPU/display, e.g. Docker/CI)
+  spawn_x/spawn_y/spawn_yaw   default: lab_* = (1.0, 1.325, 0.0), default = (0, 0, 0)
 
-Lái robot (terminal khác):  ros2 run teleop_twist_keyboard teleop_twist_keyboard
+Drive the robot (in another terminal):  ros2 run teleop_twist_keyboard teleop_twist_keyboard
 """
 from pathlib import Path
 
@@ -31,7 +31,7 @@ WORLDS = {
     "lab_arena": "lab_arena.sdf",
     "lab_arena_obstacles": "lab_arena_obstacles.sdf",
 }
-# Tên <world name=...> trong từng file SDF (gz đặt topic joint_state theo tên này).
+# <world name=...> in each SDF file (gz names the joint_state topic after it).
 GZ_WORLD_NAMES = {
     "default": "robot_thi_nghiem_floor",
     "lab_arena": "lab_arena",
@@ -71,7 +71,7 @@ def _setup(context, *args, **kwargs):
     stage = int(cfg.get("stage", "3"))
     world = cfg.get("world", "default")
     if world not in WORLDS:
-        raise RuntimeError(f"world phải là một trong {sorted(WORLDS)}, nhận '{world}'")
+        raise RuntimeError(f"world must be one of {sorted(WORLDS)}, got '{world}'")
     use_rviz = _truthy(cfg.get("use_rviz", "true"))
     gui = _truthy(cfg.get("gui", "true"))
 
@@ -83,9 +83,9 @@ def _setup(context, *args, **kwargs):
     share = Path(get_package_share_directory(PKG))
     urdf_path = share / "urdf" / f"robot_thi_nghiem_stage{stage}.urdf"
     if not urdf_path.is_file():
-        raise FileNotFoundError(f"Thiếu URDF: {urdf_path} (chạy scripts/build_gz_urdf.py --all)")
+        raise FileNotFoundError(f"Missing URDF: {urdf_path} (run scripts/build_gz_urdf.py --all)")
     robot_description = urdf_path.read_text(encoding="utf-8")
-    # Gazebo cần đường dẫn file:// tuyệt đối cho mesh; RViz/robot_state_publisher giữ package://.
+    # Gazebo needs absolute file:// paths for meshes; RViz/robot_state_publisher keep package://.
     gz_urdf = robot_description.replace(f"package://{PKG}", f"file://{share}")
 
     world_file = share / "worlds" / WORLDS[world]
@@ -94,7 +94,7 @@ def _setup(context, *args, **kwargs):
 
     gz_args = f"-r -v 2 {world_file}" if gui else f"-r -s -v 2 {world_file}"
     if _truthy(cfg.get("headless_rendering", "false")):
-        # Máy không có màn hình/GPU (CI, Docker): render sensor bằng EGL.
+        # Machine without display/GPU (CI, Docker): render sensors with EGL.
         gz_args += " --headless-rendering"
 
     actions = [

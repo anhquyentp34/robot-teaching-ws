@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Chạy robot thí nghiệm stage 1|2|3 trên Gazebo Harmonic (Jazzy).
+# Run the experimental robot, stage 1|2|3, on Gazebo Harmonic (Jazzy).
 set -euo pipefail
 SELF="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=/dev/null
@@ -17,7 +17,7 @@ while [[ $# -gt 0 ]]; do
     --world=*) WORLD="${1#--world=}" ;;
     --headless) GUI=false; RVIZ=false; HEADLESS_RENDER=true ;;
     --no-rviz) RVIZ=false ;;
-    --no-teleop) ;;  # giữ cờ cho giống Noetic; Jazzy không tự bật teleop
+    --no-teleop) ;;  # flag kept for parity with Noetic; Jazzy does not start teleop automatically
     *) echo "Unknown arg: $1" >&2; exit 2 ;;
   esac
   shift
@@ -27,7 +27,7 @@ if [[ ! "$STAGE" =~ ^[123]$ ]]; then
   echo "Usage: $0 <1|2|3> [--world default|lab_arena|lab_arena_obstacles] [--no-rviz] [--headless]" >&2
   exit 2
 fi
-case "$WORLD" in default|lab_arena|lab_arena_obstacles) ;; *) echo "world sai: $WORLD" >&2; exit 2 ;; esac
+case "$WORLD" in default|lab_arena|lab_arena_obstacles) ;; *) echo "invalid world: $WORLD" >&2; exit 2 ;; esac
 
 EXTRA=()
 if [[ "$WORLD" != default ]]; then
@@ -44,7 +44,7 @@ fi
 
 echo "Launching stage=$STAGE world=$WORLD gui=$GUI rviz=$RVIZ"
 if [[ "$STAGE" != 1 ]]; then
-  echo "Lái robot (terminal khác):  ./scripts/run_teleop.sh"
+  echo "Drive the robot (in another terminal):  ./scripts/run_teleop.sh"
 fi
 exec ros2 launch robot_thi_nghiem_description gazebo.launch.py \
   "stage:=${STAGE}" "world:=${WORLD}" "gui:=${GUI}" "use_rviz:=${RVIZ}" \

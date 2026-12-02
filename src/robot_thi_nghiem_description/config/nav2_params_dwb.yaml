@@ -1,10 +1,10 @@
-# Nav2 (Jazzy) cho robot thi nghiem — bai 5. Tuong ung Noetic move_base:
-#   AMCL      (pose khoi tao = spawn arena.yaml; navigation.launch.py ghi de qua initial_pose_*)
-#   NavFn A*  (use_astar: true) thay global_planner
-#   Controller: DWB (min_vel_x=0, khong lui) — tuong duong DWA Noetic. THU NGHIEM: co the dung yen neu robot bat dau quay lung voi duong di; neu vay dung rpp.
-# Footprint/toc do/inflation: sua truc tiep o day (robot lab nho, san 2x2 m).
-# Inflation 0.25 / scaling 3.0: giu duong di giua loi vao 0.50 m va hanh lang 0.60 m.
-# Chon file: navigation.launch.py controller:=rpp|dwb
+# Nav2 (Jazzy) for the experimental robot — lab 5. Equivalent to Noetic move_base:
+#   AMCL      (initial pose = spawn from arena.yaml; navigation.launch.py overrides it via initial_pose_*)
+#   NavFn A*  (use_astar: true) replaces global_planner
+#   Controller: DWB (min_vel_x=0, no reversing) — equivalent to Noetic's DWA. EXPERIMENTAL: may stand still if the robot starts facing away from the path; if so, use rpp.
+# Footprint/speed/inflation: edit directly here (small lab robot, 2x2 m arena).
+# Inflation 0.25 / scaling 3.0: keeps the path centered in the 0.50 m entrance and the 0.60 m corridor.
+# File selection: navigation.launch.py controller:=rpp|dwb
 amcl:
   ros__parameters:
     alpha1: 0.2

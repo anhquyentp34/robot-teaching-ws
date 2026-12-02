@@ -1,15 +1,15 @@
-"""Nav2 (map_server + AMCL + NavFn A* + RPP/DWB) cho robot thí nghiệm — bài 5.
+"""Nav2 (map_server + AMCL + NavFn A* + RPP/DWB) for the experimental robot — lab 5.
 
-Điều kiện: Gazebo stage 3 đang chạy (/scan, /odom, TF odom->base_link), TẮT slam_toolbox.
-Không chạy teleop cùng lúc (teleop đè /cmd_vel của Nav2).
+Prerequisite: Gazebo stage 3 is running (/scan, /odom, TF odom->base_link), slam_toolbox is OFF.
+Do not run teleop at the same time (teleop overrides Nav2's /cmd_vel).
 
   ros2 launch robot_thi_nghiem_description navigation.launch.py \
       map:=maps/lab_arena.yaml controller:=rpp
 
-  controller:=rpp|dwb     rpp = thay TEB (chỉ đi tiến, mặc định, đã kiểm thử);
-                          dwb = tương đương DWA Noetic (thử nghiệm)
-  map:=...                mặc định maps/lab_arena_gt.yaml trong package
-  initial_pose_x/y/yaw    mặc định = spawn lab (1.0, 1.325, 0.0)
+  controller:=rpp|dwb     rpp = replaces TEB (forward-only, default, tested);
+                          dwb = equivalent to Noetic's DWA (experimental)
+  map:=...                default: maps/lab_arena_gt.yaml in the package
+  initial_pose_x/y/yaw    default = lab spawn (1.0, 1.325, 0.0)
 """
 import tempfile
 from pathlib import Path
@@ -35,7 +35,7 @@ def _setup(context, *args, **kwargs):
 
     controller = cfg.get("controller", "rpp")
     if controller not in ("dwb", "rpp"):
-        raise RuntimeError("controller phải là dwb|rpp")
+        raise RuntimeError("controller must be dwb|rpp")
     params_name = "nav2_params.yaml" if controller == "rpp" else "nav2_params_dwb.yaml"
     params = yaml.safe_load((share / "config" / params_name).read_text(encoding="utf-8"))
     ip = params["amcl"]["ros__parameters"]["initial_pose"]
@@ -48,7 +48,7 @@ def _setup(context, *args, **kwargs):
     map_file = cfg.get("map") or str(share / "maps" / "lab_arena_gt.yaml")
     map_path = Path(map_file).expanduser().resolve()
     if not map_path.is_file():
-        raise FileNotFoundError(f"Không thấy map: {map_path}")
+        raise FileNotFoundError(f"Map not found: {map_path}")
 
     actions = [
         IncludeLaunchDescription(
