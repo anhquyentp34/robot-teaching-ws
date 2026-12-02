@@ -1,5 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <robot name="robot_thi_nghiem">
+  <!-- Sinh bởi scripts/build_gz_urdf.py (Jazzy / gz-sim). Không sửa tay. -->
   <link name="base_link">
     <inertial>
       <origin xyz="0.0000 0.0000 0.1200" rpy="0 0 0" />
@@ -1447,4 +1448,69 @@
     <axis xyz="0 1 0" />
     <dynamics damping="0.001" friction="0.0" />
   </joint>
+  <gazebo reference="base_link">
+    <mu1>0.01</mu1>
+    <mu2>0.01</mu2>
+    <kp>1000000.0</kp>
+    <kd>10.0</kd>
+    <minDepth>0.001</minDepth>
+  </gazebo>
+  <gazebo reference="left_wheel_link">
+    <mu1>100.0</mu1>
+    <mu2>100.0</mu2>
+    <kp>1000000.0</kp>
+    <kd>100.0</kd>
+    <minDepth>0.001</minDepth>
+    <fdir1>1 0 0</fdir1>
+  </gazebo>
+  <gazebo reference="right_wheel_link">
+    <mu1>100.0</mu1>
+    <mu2>100.0</mu2>
+    <kp>1000000.0</kp>
+    <kd>100.0</kd>
+    <minDepth>0.001</minDepth>
+    <fdir1>1 0 0</fdir1>
+  </gazebo>
+  <gazebo reference="front_caster_wheel_link">
+    <mu1>1.0</mu1>
+    <mu2>1.0</mu2>
+    <kp>100000.0</kp>
+    <kd>250.0</kd>
+    <minDepth>0.0005</minDepth>
+    <maxVel>0.1</maxVel>
+  </gazebo>
+  <gazebo reference="rear_caster_wheel_link">
+    <mu1>1.0</mu1>
+    <mu2>1.0</mu2>
+    <kp>100000.0</kp>
+    <kd>250.0</kd>
+    <minDepth>0.0005</minDepth>
+    <maxVel>0.1</maxVel>
+  </gazebo>
+  <gazebo>
+    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+      <joint_name>left_wheel_joint</joint_name>
+      <joint_name>right_wheel_joint</joint_name>
+      <joint_name>front_caster_swivel_joint</joint_name>
+      <joint_name>front_caster_wheel_joint</joint_name>
+      <joint_name>rear_caster_swivel_joint</joint_name>
+      <joint_name>rear_caster_wheel_joint</joint_name>
+    </plugin>
+  </gazebo>
+  <gazebo>
+    <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+      <left_joint>left_wheel_joint</left_joint>
+      <right_joint>right_wheel_joint</right_joint>
+      <wheel_separation>0.173</wheel_separation>
+      <wheel_radius>0.0325</wheel_radius>
+      <odom_publish_frequency>50</odom_publish_frequency>
+      <topic>cmd_vel</topic>
+      <odom_topic>odom</odom_topic>
+      <tf_topic>tf</tf_topic>
+      <frame_id>odom</frame_id>
+      <child_frame_id>base_link</child_frame_id>
+      <max_linear_acceleration>1.0</max_linear_acceleration>
+      <max_angular_acceleration>2.0</max_angular_acceleration>
+    </plugin>
+  </gazebo>
 </robot>

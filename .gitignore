@@ -10,3 +10,10 @@ log/
 
 # Keep teaching notes local; do not publish
 docs/
+
+# Student-saved maps stay local (map GT of the package is in src/.../maps/)
+/maps/
+
+# Scratch
+frames.gv
+frames.pdf

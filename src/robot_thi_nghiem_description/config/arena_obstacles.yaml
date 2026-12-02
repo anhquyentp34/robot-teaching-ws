@@ -1,0 +1,26 @@
+# Cung hinh hoc arena.yaml + vat can nho (cao 0.50 m, lidar thay).
+# Sinh world:
+#   python3 scripts/build_world.py \
+#     --yaml config/arena_obstacles.yaml \
+#     --out worlds/lab_arena_obstacles.world
+#
+# Chay: ./scripts/run_stage.sh 3 --world lab_arena_obstacles ...
+
+arena_width: 2.0
+arena_height: 2.0
+wall_thickness: 0.05
+corridor_clear_width: 0.60
+entrance_clear_width: 0.50
+partition_thickness: 0.05  # GIA DINH
+wall_height: 0.5  # GIA DINH
+
+spawn_x: 1.0  # GIA DINH
+spawn_y: 1.325  # GIA DINH
+spawn_yaw: 0.0  # GIA DINH
+
+# size: [sx, sy, sz] m; pose: [x, y] (z = sz/2)
+obstacles:
+  - {name: obs_small_1, pose: [0.55, 1.50], size: [0.15, 0.15, 0.50]}
+  - {name: obs_small_2, pose: [1.55, 1.55], size: [0.15, 0.15, 0.50]}
+  - {name: obs_small_3, pose: [0.90, 1.00], size: [0.15, 0.15, 0.50]}
+  - {name: obs_small_4, pose: [1.55, 0.35], size: [0.15, 0.15, 0.50]}

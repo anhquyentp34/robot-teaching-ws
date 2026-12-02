@@ -1,330 +1,146 @@
 Panels:
-  - Class: rviz/Displays
-    Help Height: 70
+  - Class: rviz_common/Displays
     Name: Displays
+    Help Height: 78
     Property Tree Widget:
-      Expanded:
-        - /TF1/Tree1/odom1
-        - /TF1/Tree1/odom1/base_link1
-        - /TF1/Tree1/odom1/base_link1/camera_link1
       Splitter Ratio: 0.5
-    Tree Height: 292
-  - Class: rviz/Selection
-    Name: Selection
-  - Class: rviz/Views
+    Tree Height: 400
+  - Class: rviz_common/Views
+    Name: Views
     Expanded:
       - /Current View1
-    Name: Views
-    Splitter Ratio: 0.5
-  - Class: rviz/Time
-    Name: Time
-    SyncMode: 0
-    SyncSource: LaserScan
-Preferences:
-  PromptSaveOnExit: true
-Toolbars:
-  toolButtonStyle: 2
 Visualization Manager:
   Class: ""
   Displays:
-    - Alpha: 0.5
-      Cell Size: 1
-      Class: rviz/Grid
-      Color: 160; 160; 164
-      Enabled: true
-      Line Style:
-        Line Width: 0.029999999329447746
-        Value: Lines
+    - Class: rviz_default_plugins/Grid
       Name: Grid
-      Normal Cell Count: 0
-      Offset:
-        X: 0
-        Y: 0
-        Z: 0
-      Plane: XY
+      Enabled: true
+      Cell Size: 0.5
       Plane Cell Count: 20
-      Reference Frame: <Fixed Frame>
+      Color: 160; 160; 164
+      Line Style:
+        Line Width: 0.03
+        Value: Lines
       Value: true
-    - Alpha: 1
-      Class: rviz/RobotModel
-      Collision Enabled: false
-      Enabled: true
-      Links:
-        All Links Enabled: true
-        Expand Joint Details: false
-        Expand Link Details: false
-        Expand Tree: true
-        Link Tree Style: Links in Alphabetic Order
-        base_link:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
-        camera_link:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-        camera_optical_link:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-        front_caster_fork_link:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
-        front_caster_wheel_link:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
-        left_wheel_link:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
-        lidar_link:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-        rear_caster_fork_link:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
-        rear_caster_wheel_link:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
-        right_wheel_link:
-          Alpha: 1
-          Show Axes: false
-          Show Trail: false
-          Value: true
+    - Class: rviz_default_plugins/RobotModel
       Name: RobotModel
-      Robot Description: robot_description
-      TF Prefix: ""
-      Update Interval: 0
-      Value: true
+      Enabled: true
+      Description Source: Topic
+      Description Topic:
+        Depth: 5
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /robot_description
       Visual Enabled: true
-    - Angle Tolerance: 0.1
-      Class: rviz/Odometry
-      Enabled: true
-      Keep: 100
-      Name: Odometry
-      Position Tolerance: 0.1
-      Topic: /odom
+      Collision Enabled: false
+      Alpha: 1
       Value: true
-    - Class: rviz/TF
-      Enabled: true
-      Filter (blacklist): ""
-      Filter (whitelist): ""
-      Frame Timeout: 15
-      Frames:
-        All Enabled: true
-        base_link:
-          Value: true
-        camera_link:
-          Value: true
-        camera_optical_link:
-          Value: true
-        front_caster_fork_link:
-          Value: true
-        front_caster_wheel_link:
-          Value: true
-        left_wheel_link:
-          Value: true
-        lidar_link:
-          Value: true
-        odom:
-          Value: true
-        rear_caster_fork_link:
-          Value: true
-        rear_caster_wheel_link:
-          Value: true
-        right_wheel_link:
-          Value: true
-      Marker Alpha: 1
-      Marker Scale: 0.11999999731779099
+    - Class: rviz_default_plugins/TF
       Name: TF
-      Show Arrows: true
+      Enabled: true
+      Show Names: false
       Show Axes: true
-      Show Names: true
-      Tree:
-        odom:
-          base_link:
-            camera_link:
-              camera_optical_link:
-                {}
-            front_caster_fork_link:
-              front_caster_wheel_link:
-                {}
-            left_wheel_link:
-              {}
-            lidar_link:
-              {}
-            rear_caster_fork_link:
-              rear_caster_wheel_link:
-                {}
-            right_wheel_link:
-              {}
-      Update Interval: 0
+      Marker Scale: 0.15
       Value: true
-    - Alpha: 1
-      Autocompute Intensity Bounds: true
-      Autocompute Value Bounds:
-        Max Value: 10
-        Min Value: -10
-        Value: true
-      Axis: Z
-      Channel Name: intensity
-      Class: rviz/LaserScan
-      Color: 255; 255; 0
-      Color Transformer: FlatColor
-      Decay Time: 0
+    - Class: rviz_default_plugins/Odometry
+      Name: Odometry
       Enabled: true
-      Invert Rainbow: false
-      Max Color: 255; 255; 255
-      Min Color: 0; 0; 0
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /odom
+      Keep: 50
+      Position Tolerance: 0.1
+      Angle Tolerance: 0.1
+      Value: true
+    - Class: rviz_default_plugins/LaserScan
       Name: LaserScan
-      Position Transformer: XYZ
-      Queue Size: 10
-      Selectable: true
-      Size (Pixels): 3
-      Size (m): 0.029999999329447746
-      Style: Squares
-      Topic: /scan
-      Unreliable: false
-      Use Fixed Frame: true
-      Use rainbow: true
-      Value: true
-    - Class: rviz/Image
       Enabled: true
-      Image Topic: /camera/rgb/image_raw
-      Max Value: 1
-      Median window: 5
-      Min Value: 0
-      Name: CameraRGB
-      Normalize Range: true
-      Queue Size: 2
-      Transport Hint: raw
-      Unreliable: false
-      Value: true
-    - Alpha: 1
-      Autocompute Intensity Bounds: true
-      Autocompute Value Bounds:
-        Max Value: 10
-        Min Value: -10
-        Value: true
-      Axis: Z
-      Channel Name: rgb
-      Class: rviz/PointCloud2
-      Color: 255; 255; 255
-      Color Transformer: RGB8
-      Decay Time: 0
-      Enabled: true
-      Invert Rainbow: false
-      Max Color: 255; 255; 255
-      Min Color: 0; 0; 0
-      Name: DepthCloud
-      Position Transformer: XYZ
-      Queue Size: 10
-      Selectable: true
-      Size (Pixels): 2
-      Size (m): 0.009999999776482582
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Best Effort
+        Value: /scan
       Style: Points
-      Topic: /camera/depth/points
-      Unreliable: false
-      Use Fixed Frame: true
-      Use rainbow: true
+      Size (m): 0.03
+      Color: 255; 0; 0
+      Color Transformer: FlatColor
       Value: true
-    - Class: rviz/Image
+    - Class: rviz_default_plugins/Image
+      Name: Camera color
       Enabled: true
-      Image Topic: /camera/depth/image_raw
-      Max Value: 1
-      Median window: 5
-      Min Value: 0
-      Name: DepthImage
-      Normalize Range: true
-      Queue Size: 2
-      Transport Hint: raw
-      Unreliable: false
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Best Effort
+        Value: /camera/color/image_raw
+      Value: true
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Depth points
+      Enabled: true
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Best Effort
+        Value: /camera/depth/image_raw/points
+      Style: Points
+      Size (Pixels): 2
+      Color Transformer: AxisColor
+      Axis: Z
       Value: true
   Enabled: true
   Global Options:
     Background Color: 48; 48; 48
-    Default Light: true
     Fixed Frame: odom
     Frame Rate: 30
   Name: root
   Tools:
-    - Class: rviz/Interact
-      Hide Inactive Objects: true
-    - Class: rviz/MoveCamera
-    - Class: rviz/Select
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Select
+    - Class: rviz_default_plugins/FocusCamera
+    - Class: rviz_default_plugins/Measure
+    - Class: rviz_default_plugins/SetInitialPose
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /initialpose
+    - Class: rviz_default_plugins/SetGoal
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /goal_pose
+  Transformation:
+    Current:
+      Class: rviz_default_plugins/TF
   Value: true
   Views:
     Current:
-      Class: rviz/Orbit
-      Distance: 3.340301275253296
-      Enable Stereo Rendering:
-        Stereo Eye Separation: 0.05999999865889549
-        Stereo Focal Distance: 1
-        Swap Stereo Eyes: false
-        Value: false
-      Field of View: 0.785398006439209
-      Focal Point:
-        X: 1.441156029701233
-        Y: -0.2027297168970108
-        Z: 0.08937495946884155
-      Focal Shape Fixed Size: true
-      Focal Shape Size: 0.05000000074505806
-      Invert Z Axis: false
+      Class: rviz_default_plugins/Orbit
       Name: Current View
-      Near Clip Distance: 0.009999999776482582
-      Pitch: 0.6299998164176941
+      Distance: 3.5
+      Focal Point:
+        X: 1.0
+        Y: 1.0
+        Z: 0.0
+      Pitch: 0.9
+      Yaw: 3.9
       Target Frame: <Fixed Frame>
-      Yaw: 4.72818660736084
-    Saved:
-      DemoVideo:
-        Class: rviz/Orbit
-        Distance: 3.340301275253296
-        Enable Stereo Rendering:
-          Stereo Eye Separation: 0.05999999865889549
-          Stereo Focal Distance: 1
-          Swap Stereo Eyes: false
-          Value: false
-        Field of View: 0.785398006439209
-        Focal Point:
-          X: 1.441156029701233
-          Y: -0.2027297168970108
-          Z: 0.08937495946884155
-        Focal Shape Fixed Size: true
-        Focal Shape Size: 0.05000000074505806
-        Invert Z Axis: false
-        Name: DemoVideo
-        Near Clip Distance: 0.009999999776482582
-        Pitch: 0.6299998164176941
-        Target Frame: <Fixed Frame>
-        Yaw: 4.72818660736084
+      Value: Orbit (rviz_default_plugins)
+    Saved: ~
 Window Geometry:
-  CameraRGB:
-    collapsed: false
-  DepthImage:
-    collapsed: false
   Displays:
     collapsed: false
-  Height: 1043
-  Hide Left Dock: false
-  Hide Right Dock: false
-  QMainWindow State: 000000ff00000000fd000000010000000000000156000003b9fc0200000006fb000000100044006900730070006c006100790073010000003d000001a7000000c900fffffffb0000001200430061006d00650072006100520047004201000001ea000001020000001600fffffffb00000014004400650070007400680049006d00610067006501000002f2000001040000001600fffffffb0000001200530065006c0065006300740069006f006e0000000219000000650000005c00fffffffb0000000a005600690065007700730000000261000000be000000a400fffffffb0000000800540069006d0065000000030f000000580000003900ffffff00000624000003b900000004000000040000000800000008fc0000000100000002000000010000000a0054006f006f006c00730100000000ffffffff0000000000000000
-  Selection:
-    collapsed: false
-  Time:
-    collapsed: false
-  Views:
-    collapsed: false
-  Width: 1280
-  X: 0
-  Y: 0
+  Height: 900
+  Width: 1400
+  X: 60
+  Y: 60

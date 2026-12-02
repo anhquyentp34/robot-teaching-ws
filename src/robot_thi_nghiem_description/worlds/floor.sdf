@@ -1,13 +1,37 @@
 <?xml version="1.0" ?>
-<!-- Adapted from Noetic floor.world; model://ground_plane|sun may need Fuel URI on gz-sim. -->
-<sdf version="1.8">
+<!-- Noetic floor.world cho gz-sim: sàn + vật cản mẫu, không cần Fuel (offline). -->
+<sdf version="1.9">
   <world name="robot_thi_nghiem_floor">
-    <include>
-      <uri>model://ground_plane</uri>
-    </include>
-    <include>
-      <uri>model://sun</uri>
-    </include>
+    <physics name="1ms" type="dart">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <gravity>0 0 -9.81</gravity>
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.9 0.9 0.9 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.4 0.2 -0.9</direction>
+    </light>
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
+          <material><ambient>0.8 0.8 0.8 1</ambient><diffuse>0.8 0.8 0.8 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
 
     <model name="grid_line_x">
       <static>true</static>
@@ -84,17 +108,5 @@
       </link>
     </model>
 
-    <physics type="ode">
-      <max_step_size>0.001</max_step_size>
-      <real_time_update_rate>1000</real_time_update_rate>
-      <real_time_factor>1</real_time_factor>
-    </physics>
-    <gravity>0 0 -9.81</gravity>
-    <gui fullscreen='0'>
-      <camera name='user_camera'>
-        <!-- Demo video view saved from the GUI on 2026-11-30. -->
-        <pose>0.767611 -4.488311 2.696057 -0.000000 0.527643 1.572196</pose>
-      </camera>
-    </gui>
   </world>
 </sdf>

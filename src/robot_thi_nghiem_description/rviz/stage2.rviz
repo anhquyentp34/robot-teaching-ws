@@ -1,67 +1,108 @@
 Panels:
-  - Class: rviz/Displays
+  - Class: rviz_common/Displays
     Name: Displays
-  - Class: rviz/Selection
-    Name: Selection
-  - Class: rviz/Views
+    Help Height: 78
+    Property Tree Widget:
+      Splitter Ratio: 0.5
+    Tree Height: 400
+  - Class: rviz_common/Views
     Name: Views
-  - Class: rviz/Time
-    Name: Time
-    SyncMode: 0
-    SyncSource: ""
+    Expanded:
+      - /Current View1
 Visualization Manager:
   Class: ""
   Displays:
-    - Alpha: 0.5
-      Cell Size: 1
-      Class: rviz/Grid
-      Enabled: true
+    - Class: rviz_default_plugins/Grid
       Name: Grid
+      Enabled: true
+      Cell Size: 0.5
       Plane Cell Count: 20
-      Reference Frame: <Fixed Frame>
+      Color: 160; 160; 164
+      Line Style:
+        Line Width: 0.03
+        Value: Lines
       Value: true
-    - Alpha: 1
-      Class: rviz/RobotModel
-      Enabled: true
+    - Class: rviz_default_plugins/RobotModel
       Name: RobotModel
-      Robot Description: robot_description
-      Value: true
+      Enabled: true
+      Description Source: Topic
+      Description Topic:
+        Depth: 5
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /robot_description
       Visual Enabled: true
-    - Class: rviz/TF
-      Enabled: true
+      Collision Enabled: false
+      Alpha: 1
+      Value: true
+    - Class: rviz_default_plugins/TF
       Name: TF
-      Show Names: true
-      Value: true
-    - Angle Tolerance: 0.1
-      Class: rviz/Odometry
       Enabled: true
-      Keep: 100
-      Name: Odometry
-      Position Tolerance: 0.1
-      Topic: /odom
+      Show Names: false
+      Show Axes: true
+      Marker Scale: 0.15
       Value: true
+    - Class: rviz_default_plugins/Odometry
+      Name: Odometry
+      Enabled: true
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /odom
+      Keep: 50
+      Position Tolerance: 0.1
+      Angle Tolerance: 0.1
+      Value: true
+  Enabled: true
   Global Options:
     Background Color: 48; 48; 48
     Fixed Frame: odom
     Frame Rate: 30
   Name: root
   Tools:
-    - Class: rviz/Interact
-    - Class: rviz/MoveCamera
-    - Class: rviz/Select
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Select
+    - Class: rviz_default_plugins/FocusCamera
+    - Class: rviz_default_plugins/Measure
+    - Class: rviz_default_plugins/SetInitialPose
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /initialpose
+    - Class: rviz_default_plugins/SetGoal
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /goal_pose
+  Transformation:
+    Current:
+      Class: rviz_default_plugins/TF
   Value: true
   Views:
     Current:
-      Class: rviz/Orbit
+      Class: rviz_default_plugins/Orbit
+      Name: Current View
       Distance: 3.5
       Focal Point:
-        X: 0
-        Y: 0
-        Z: 0
-      Name: Current View
-      Pitch: 0.5
+        X: 1.0
+        Y: 1.0
+        Z: 0.0
+      Pitch: 0.9
+      Yaw: 3.9
       Target Frame: <Fixed Frame>
-      Yaw: 0.8
+      Value: Orbit (rviz_default_plugins)
+    Saved: ~
 Window Geometry:
+  Displays:
+    collapsed: false
   Height: 900
   Width: 1400
+  X: 60
+  Y: 60
