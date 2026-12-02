@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Chạy demo_motion (có vòng tròn) và đo bán kính / roll-pitch / đóng vòng. Không ghi hình."""
+"""Run demo_motion (including the circle) and measure radius / roll-pitch / loop closure. No video recording."""
 import math
 import os
 import subprocess
@@ -85,11 +85,11 @@ def analyze(samples, label):
     if len(samples) < 10:
         return {"label": label, "error": "too_few_samples", "n": len(samples)}
 
-    # Đoạn vòng = nơi góc cực θ quanh (0,0) thực sự quét (loại phase quay tại chỗ).
+    # Circle segment = where the polar angle θ around (0,0) is actually sweeping (excludes the spin-in-place phase).
     n = len(samples)
     thetas = [math.atan2(s["y"] - CY, s["x"] - CX) for s in samples]
     start_i = None
-    # Cửa sổ ~2 s (odom ~50 Hz → 100 mẫu): θ đổi > 0.4 rad → bắt đầu quỹ đạo
+    # ~2 s window (odom ~50 Hz → 100 samples): θ changes > 0.4 rad → trajectory starts
     win = 100
     for i in range(max(0, int(n * 0.3)), n - win):
         d = thetas[i + win] - thetas[i]
@@ -164,13 +164,13 @@ def main():
     rec = Recorder()
     time.sleep(1.0)
 
-    # In vị trí model hiện tại (world ≈ odom lúc spawn (0,0))
+    # Print the current model positions (world ≈ odom at spawn (0,0))
     t0 = time.time()
     while time.time() - t0 < 5.0 and "robot_thi_nghiem" not in rec.models:
         time.sleep(0.2)
 
-    print("=== MODELS (Gazebo world; odom≈world nếu spawn (0,0) và chưa loop-closure) ===")
-    print(f"odom origin (frame): (0,0,0) — khớp spawn world nếu chưa drift TF map")
+    print("=== MODELS (Gazebo world; odom≈world if spawned at (0,0) and before loop closure) ===")
+    print(f"odom origin (frame): (0,0,0) — matches the world spawn if the map TF has not drifted")
     for name, x, y, z, r in obstacle_clearance(rec.models):
         print(f"  {name}: world=({x:.3f},{y:.3f},{z:.3f}) r_xy={r:.3f}")
     if "robot_thi_nghiem" in rec.models:
@@ -179,9 +179,9 @@ def main():
 
     env = os.environ.copy()
     motion = os.path.join(PKG_SCRIPTS, "demo_motion_script.py")
-    print(f"=== CHẠY {motion} ({label}) ===")
-    # Chạy trong process này bằng import? Tách subprocess để node riêng.
-    # Dùng cùng master: rosrun-like python3
+    print(f"=== RUNNING {motion} ({label}) ===")
+    # Run it in this process via import? Use a subprocess so it gets its own node.
+    # Same master: rosrun-like python3
     p = subprocess.Popen([sys.executable, motion], env=env)
     p.wait()
     time.sleep(0.5)
@@ -189,14 +189,14 @@ def main():
     stats = analyze(rec.odom, label)
     stats["scan_msgs"] = rec.scan_n
     stats["contact_hits"] = rec.contact_hits
-    # Va chạm proxy: robot quá gần obstacle (tâm < 1.35) trong đoạn vòng
+    # Collision proxy: robot too close to an obstacle (center < 1.35) during the circle segment
     min_obs = 999.0
     hit_proxy = False
     for s in rec.odom:
         for name, x, y, z, r in obstacle_clearance(rec.models):
             d = math.hypot(s["x"] - x, s["y"] - y)
             min_obs = min(min_obs, d)
-            # box ~0.25 half + robot ~0.2 → ngưỡng thô 0.45
+            # box ~0.25 half + robot ~0.2 → rough threshold 0.45
             if d < 0.45:
                 hit_proxy = True
     stats["min_obstacle_dist_m"] = min_obs if min_obs < 900 else None
@@ -209,7 +209,7 @@ def main():
     stats["tip"] = tip
     stats["pass"] = passed
 
-    print("=== KẾT QUẢ ===")
+    print("=== RESULTS ===")
     for k, v in stats.items():
         print(f"  {k}: {v}")
     return 0 if passed else 1

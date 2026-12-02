@@ -1,19 +1,19 @@
-# Mo phong encoder 2 banh vi sai (GIẢ ĐỊNH — chua co so encoder that cua robot lab).
-# KHONG dung so omni4wd (banh 0.0635 m, gear 19.2, 13 ppr).
-# Ban kinh / trace lay tu build_gazebo_urdf (WHEEL_RADIUS, WHEEL_SEPARATION) — van GIẢ ĐỊNH so voi STEP.
+# Two-wheel differential-drive encoder simulation (ASSUMED — real encoder numbers for the lab robot are not available yet).
+# Do NOT use the omni4wd numbers (wheel 0.0635 m, gear 19.2, 13 ppr).
+# Radius / track taken from build_gazebo_urdf (WHEEL_RADIUS, WHEEL_SEPARATION) — still ASSUMED relative to the STEP file.
 
-wheel_radius: 0.0325          # GIẢ ĐỊNH (khop sim CAD hien tai)
-wheel_separation: 0.173       # GIẢ ĐỊNH (khop sim CAD hien tai)
-gear_ratio: 1.0               # GIẢ ĐỊNH (chua do hop so that)
-ppr: 360                      # GIẢ ĐỊNH xung / vong truc banh (truoc gear)
-count_mode: x4                # GIẢ ĐỊNH: x1|x2|x4 (he so nhan xung)
+wheel_radius: 0.0325          # ASSUMED (matches the current CAD sim)
+wheel_separation: 0.173       # ASSUMED (matches the current CAD sim)
+gear_ratio: 1.0               # ASSUMED (real gearbox not measured)
+ppr: 360                      # ASSUMED pulses / wheel-shaft revolution (before gear)
+count_mode: x4                # ASSUMED: x1|x2|x4 (pulse multiplication factor)
 left_joint: left_wheel_joint
 right_joint: right_wheel_joint
 
-# Nhieu / truot (0 = tat). Bat khi odom_source:=encoder de thu AMCL sua troi.
-tick_noise_std: 0.0           # GIẢ ĐỊNH (xung, Gaussian)
-slip_left: 1.0                # GIẢ ĐỊNH he so quang duong trai (1.0 = khong truot)
-slip_right: 1.0               # GIẢ ĐỊNH
+# Noise / slip (0 = off). Enable with odom_source:=encoder to test AMCL correcting odometry drift.
+tick_noise_std: 0.0           # ASSUMED (ticks, Gaussian)
+slip_left: 1.0                # ASSUMED left travel-distance factor (1.0 = no slip)
+slip_right: 1.0               # ASSUMED
 
 publish_tf: true
 odom_frame: odom

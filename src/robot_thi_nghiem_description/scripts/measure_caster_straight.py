@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Đo bài 1: thẳng 0.30 m/s × 6 s. In ωy/Fn/continuity caster + Fn bánh chủ."""
+"""Exercise 1 measurement: straight drive at 0.30 m/s × 6 s. Prints caster ωy/Fn/continuity and drive-wheel Fn."""
 import math
 import re
 import subprocess
@@ -173,7 +173,7 @@ def main():
             mean = sum(arr) / len(arr)
             print(f"{side}_ωy_mean_last2s={mean:.6f} n={len(arr)} vs=15.789474 ratio={mean/15.789474:.6f}")
         else:
-            print(f"{side}_ωy=chưa đo")
+            print(f"{side}_ωy=not measured")
     for _, key in KEYS:
         arr = per[key]
         if arr:
@@ -181,12 +181,12 @@ def main():
             cont = presence[key] / nmsg
             note = ""
             if key.endswith("drive") and fn < 5.0:
-                note = " bánh chủ non tải"
+                note = " drive wheel under-loaded"
             print(
                 f"{key}: continuity={cont:.6f} ({presence[key]}/{nmsg}) Fn_mean={fn:.6f}{note}"
             )
         else:
-            print(f"{key}: continuity=0 Fn=chưa đo")
+            print(f"{key}: continuity=0 Fn=not measured")
 
 
 if __name__ == "__main__":

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Mo phong encoder 2 banh → /odom_encoder + TF odom→base_link.
+"""Two-wheel encoder simulation → /odom_encoder + TF odom→base_link.
 
-Doc /joint_states, luong tu hoa theo ppr/gear (GIẢ ĐỊNH trong encoder.yaml),
-co the them nhiue xung + he so truot. Khong dung ground-truth Gazebo.
+Reads /joint_states and quantizes by ppr/gear (ASSUMED in encoder.yaml);
+can optionally add tick noise + a slip factor. Does not use Gazebo ground truth.
 """
 from __future__ import annotations
 
@@ -51,7 +51,7 @@ class EncoderSim:
         rospy.Subscriber("/joint_states", JointState, self._js_cb, queue_size=50)
         self.timer = rospy.Timer(rospy.Duration(1.0 / rate_hz), self._tick)
         rospy.loginfo(
-            "encoder_sim: r=%.4f b=%.4f ppr=%.0f gear=%.2f mode=%s → %s (GIẢ ĐỊNH)",
+            "encoder_sim: r=%.4f b=%.4f ppr=%.0f gear=%.2f mode=%s → %s (ASSUMED)",
             self.r,
             self.b,
             self.ppr,

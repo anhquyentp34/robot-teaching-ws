@@ -1,4 +1,4 @@
-# Tham khảo ICR2026/move_base_params.yaml — giữ A*+DWA mặc định cho laptop.
+# Based on ICR2026/move_base_params.yaml — keeps A*+DWA as the default for laptops.
 # TEB: navigation.launch local_planner:=teb
 base_global_planner: global_planner/GlobalPlanner
 base_local_planner: dwa_local_planner/DWAPlannerROS

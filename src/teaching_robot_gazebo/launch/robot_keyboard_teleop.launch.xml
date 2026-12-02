@@ -1,5 +1,5 @@
 <!--
-  Fragment: node teleop chung (include từ các launch khác).
+  Fragment: shared teleop node (included from the other launch files).
 -->
 <launch>
   <arg name="start_teleop" default="true"/>

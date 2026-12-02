@@ -1,14 +1,14 @@
 <?xml version="1.0"?>
 <launch>
   <!--
-    SLAM gmapping trên robot thí nghiệm (stage 3 đã chạy sẵn).
+    SLAM gmapping on the experimental robot (stage 3 is already running).
 
-    Dieu kien: /scan, /odom, TF odom->base_link da co.
-    Theo DiffBot SLAM: T1 Gazebo khong RViz, T2 mo mapping.rviz (Map=/map, Fixed Frame=map).
-      vd. run_stage.sh 3 world lab_arena no-rviz, roi run_mapping.sh.
+    Prerequisites: /scan, /odom and the odom->base_link TF are available.
+    Following DiffBot SLAM: T1 runs Gazebo without RViz, T2 opens mapping.rviz (Map=/map, Fixed Frame=map).
+      e.g. run_stage.sh 3 world lab_arena no-rviz, then run_mapping.sh.
 
     roslaunch robot_thi_nghiem_description mapping.launch
-    Luu map: rosrun map_server map_saver -f maps/lab_arena
+    Save the map: rosrun map_server map_saver -f maps/lab_arena
   -->
   <arg name="use_rviz" default="true"/>
   <arg name="scan_topic" default="/scan"/>

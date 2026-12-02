@@ -1,17 +1,17 @@
 <?xml version="1.0"?>
 <launch>
   <!--
-    Dieu huong: map_server + AMCL + move_base (A* + DWA mac dinh).
-    TF: map->odom (AMCL), odom->base_link (diff-drive plugin hoac encoder_sim).
+    Navigation: map_server + AMCL + move_base (A* + DWA by default).
+    TF: map->odom (AMCL), odom->base_link (diff-drive plugin or encoder_sim).
 
-    local_planner:=dwa|teb  (mac dinh dwa — mượt trên Gazebo GUI/laptop)
+    local_planner:=dwa|teb  (default dwa — smooth on the Gazebo GUI/laptop)
     odom_source:=plugin|encoder
   -->
   <arg name="map_file"
        default="$(find robot_thi_nghiem_description)/maps/lab_arena_gt.yaml"/>
   <arg name="use_rviz" default="true"/>
   <arg name="odom_source" default="plugin" doc="plugin | encoder"/>
-  <arg name="local_planner" default="dwa" doc="dwa (muot) | teb (nang, de miss tren GUI)"/>
+  <arg name="local_planner" default="dwa" doc="dwa (smooth) | teb (heavy, easily misses its control rate on the GUI)"/>
   <arg name="rviz_config"
        default="$(find robot_thi_nghiem_description)/rviz/navigation.rviz"/>
   <arg name="initial_pose_x" default="1.0"/>
@@ -48,7 +48,7 @@
     <rosparam file="$(find robot_thi_nghiem_description)/config/dwa_local_planner_params.yaml" command="load"/>
     <rosparam file="$(find robot_thi_nghiem_description)/config/teb_local_planner_params.yaml" command="load"/>
     <rosparam file="$(find robot_thi_nghiem_description)/config/move_base_params.yaml" command="load"/>
-    <!-- Ghi de local planner theo arg -->
+    <!-- Override the local planner according to the arg -->
     <param if="$(eval arg('local_planner') == 'teb')"
            name="base_local_planner" value="teb_local_planner/TebLocalPlannerROS"/>
     <param if="$(eval arg('local_planner') == 'dwa')"

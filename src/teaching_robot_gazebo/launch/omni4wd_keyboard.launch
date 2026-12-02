@@ -1,10 +1,10 @@
 <?xml version="1.0"?>
 <launch>
   <!--
-    Robot 4 bánh omni — mô hình thật: x_omni4wd_description
-    Điều khiển: robot_keyboard_teleop (pynput — không cần focus terminal)
+    4-wheel omni robot — real model: x_omni4wd_description
+    Control: robot_keyboard_teleop (pynput — no terminal focus needed)
 
-    Một lệnh: Gazebo + spawn robot + ros_control + bàn phím (pynput).
+    One command: Gazebo + spawn robot + ros_control + keyboard (pynput).
 
     roslaunch teaching_robot_gazebo omni4wd_keyboard.launch
   -->
@@ -12,7 +12,7 @@
   <arg name="paused" default="false"/>
   <arg name="use_rviz" default="false"/>
   <arg name="start_teleop" default="true"/>
-  <arg name="teleop_delay" default="8.0" doc="Chờ spawn + ros_control rồi mới bật bàn phím"/>
+  <arg name="teleop_delay" default="8.0" doc="Wait for the spawn + ros_control before enabling the keyboard"/>
   <arg name="spawn_delay" default="3.0"/>
   <arg name="x" default="0.0"/>
   <arg name="y" default="0.0"/>

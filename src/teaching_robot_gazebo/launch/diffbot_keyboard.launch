@@ -1,10 +1,10 @@
 <?xml version="1.0"?>
 <launch>
   <!--
-    Robot 2 bánh vi sai — mô hình thật: robot_description/urdf/robot.urdf.xacro
-    Điều khiển: robot_keyboard_teleop (pynput — W/S/A/D, không cần focus terminal)
+    2-wheel differential-drive robot — real model: robot_description/urdf/robot.urdf.xacro
+    Control: robot_keyboard_teleop (pynput — W/S/A/D, no terminal focus needed)
 
-    Một lệnh: Gazebo + spawn robot + bàn phím (pynput, W/S/A/D).
+    One command: Gazebo + spawn robot + keyboard (pynput, W/S/A/D).
 
     roslaunch teaching_robot_gazebo diffbot_keyboard.launch
   -->
@@ -12,7 +12,7 @@
   <arg name="paused" default="false"/>
   <arg name="use_rviz" default="false"/>
   <arg name="start_teleop" default="true"/>
-  <arg name="teleop_delay" default="4.0" doc="Chờ Gazebo spawn xong rồi mới bật bàn phím"/>
+  <arg name="teleop_delay" default="4.0" doc="Wait for the Gazebo spawn to finish before enabling the keyboard"/>
   <arg name="max_vx" default="0.5"/>
   <arg name="max_wz" default="1.0"/>
   <arg name="spawn_delay" default="3.0"/>
@@ -20,7 +20,7 @@
   <arg name="y" default="0.0"/>
   <arg name="z" default="0.0"/>
   <arg name="yaw" default="0.0"/>
-  <arg name="enable_lidar" default="false" doc="Bật cảm biến LiDAR Gazebo (/scan)"/>
+  <arg name="enable_lidar" default="false" doc="Enable the Gazebo LiDAR sensor (/scan)"/>
 
   <include file="$(find gazebo_ros)/launch/empty_world.launch">
     <arg name="world_name" value="$(find teaching_robot_gazebo)/worlds/teaching_floor.world"/>

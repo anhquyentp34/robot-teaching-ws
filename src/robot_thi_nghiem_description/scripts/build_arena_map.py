@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Sinh occupancy map (PGM+YAML) chuẩn từ config/arena.yaml — dùng cho navigation dạy học.
+"""Generate a reference occupancy map (PGM+YAML) from config/arena.yaml — used for teaching navigation.
 
-Không thay map gmapping; ghi maps/lab_arena_gt.{pgm,yaml} (đường dẫn --out).
+It does not replace the gmapping map; it writes maps/lab_arena_gt.{pgm,yaml} (path set by --out).
 """
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ import yaml
 
 PKG = Path(__file__).resolve().parents[1]
 DEFAULT_YAML = PKG / "config" / "arena.yaml"
-# Dat trong package (rospack find .../maps) — chay duoc moi may sau setup.
+# Placed inside the package (rospack find .../maps) — works on any machine after setup.
 DEFAULT_OUT = PKG / "maps" / "lab_arena_gt"
 
 
@@ -47,7 +47,7 @@ def derived(cfg: dict) -> dict:
 
 
 def occupied(x: float, y: float, d: dict, margin: float = 0.0) -> bool:
-    """True nếu (x,y) nằm trong tường/vách (mặt vật liệu), có margin phình thêm."""
+    """True if (x,y) lies inside a wall/partition (solid material), with an extra inflation margin."""
     tw = d["tw"]
     # Outer wall slabs (same as Gazebo boxes, centerline coords)
     # Bottom wall: |y| <= tw/2 relative to y=0, x in [-tw/2, aw+tw/2]
@@ -86,8 +86,8 @@ def build(cfg_path: Path, out_prefix: Path, resolution: float = 0.02, pad: float
     width = int(round((xmax - xmin) / resolution))
     height = int(round((ymax - ymin) / resolution))
 
-    # PGM: hang 0 = dinh anh = y max. map_server load roi flip → map[0]=y min.
-    # (Neu ghi hang 0 = ymin thi /map bi lat Y.)
+    # PGM: row 0 = top of the image = y max. map_server loads it and then flips → map[0]=y min.
+    # (If row 0 were written as ymin, /map would be flipped in Y.)
     pixels = bytearray(width * height)
     for j in range(height):
         y = ymax - (j + 0.5) * resolution

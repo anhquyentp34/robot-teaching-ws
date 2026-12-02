@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Tự lái robot quanh lab_arena bằng /cmd_vel (không cần bàn phím) để gmapping có dữ liệu.
+"""Drive the robot around lab_arena automatically via /cmd_vel (no keyboard needed) so gmapping gets data.
 
-Dùng odom feedback. Quỹ đạo mở: quét phòng trên → xuống hành lang qua lối trái → quét hành lang → lên lại.
+Uses odom feedback. Open-ended trajectory: sweep the upper room → go down the corridor via the left entrance → sweep the corridor → come back up.
 """
 from __future__ import annotations
 
@@ -87,7 +87,7 @@ class Explorer:
             err = math.atan2(math.sin(desire - self.yaw), math.cos(desire - self.yaw))
             twist = Twist()
             twist.angular.z = max(-0.8, min(0.8, 1.8 * err))
-            # chậm lại khi lệch hướng nhiều
+            # slow down when the heading error is large
             twist.linear.x = vx * max(0.0, 1.0 - abs(err) / 1.2)
             self.pub.publish(twist)
             rate.sleep()
@@ -102,17 +102,17 @@ def main() -> int:
     ex.wait_odom()
     rospy.loginfo("start pose x=%.3f y=%.3f yaw=%.3f", ex.x, ex.y, ex.yaw)
 
-    # Phòng trên + hành lang — khớp sân 2×2 m, corridor 0.60 (spawn ~1.0, 1.325)
+    # Upper room + corridor — matches the 2×2 m arena with a 0.60 corridor (spawn ~1.0, 1.325)
     waypoints = [
         (1.60, 1.325),
         (1.60, 1.70),
         (0.35, 1.70),
-        (0.28, 1.325),  # gần lối vào
-        (0.28, 0.30),   # xuống hành lang
-        (1.60, 0.30),   # dọc hành lang
+        (0.28, 1.325),  # near the entrance
+        (0.28, 0.30),   # down into the corridor
+        (1.60, 0.30),   # along the corridor
         (0.28, 0.30),
-        (0.28, 1.325),  # lên lại
-        (1.00, 1.325),  # về giữa phòng trên
+        (0.28, 1.325),  # back up
+        (1.00, 1.325),  # back to the middle of the upper room
         (1.50, 1.70),
         (0.40, 1.70),
         (1.00, 1.325),
@@ -124,7 +124,7 @@ def main() -> int:
         rospy.loginfo("wp %d/%d -> (%.2f, %.2f) from (%.2f, %.2f)", i + 1, len(waypoints), gx, gy, ex.x, ex.y)
         ex.go_to(gx, gy)
 
-    # Xoay tại chỗ để lidar phủ góc
+    # Spin in place so the lidar covers all angles
     rospy.loginfo("spin in place for coverage")
     ex.drive(0.0, 0.5, 8.0)
     ex.stop()

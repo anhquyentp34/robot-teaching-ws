@@ -1,7 +1,7 @@
 # Third-party ROS 1 stacks cloned into src/ by:
 #   ./scripts/setup_noetic.sh --install
 # Format: <dest> <git_url> <branch> <commit_sha>
-# Commit da ghim 2026-12-01 (may moi checkout dung SHA nay).
+# Commits pinned on 2026-12-01 (a fresh checkout uses these SHAs).
 
 navigation https://github.com/ros-planning/navigation.git noetic-devel f44bb1fc2810399165115cc98b530fe4b9397c18
 navigation_msgs https://github.com/ros-planning/navigation_msgs.git ros1 1458402d4f35c82e99b6551d16e2751527434f7a

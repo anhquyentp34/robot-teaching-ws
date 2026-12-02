@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Khôi phục view quay video: publish pose camera Gazebo đã lưu.
+# Restore the video-recording view: publish the saved Gazebo camera pose.
 set -euo pipefail
 CFG="$(rospack find robot_thi_nghiem_description)/config/demo_video_views.yaml"
 POSE_TOPIC="/gazebo/robot_thi_nghiem_floor/user_camera/pose"
@@ -43,5 +43,5 @@ try:
 except Exception:
     p.kill()
 print(f'restored Gazebo user_camera -> ({px:.3f},{py:.3f},{pz:.3f})')
-print('RViz: mở robot_thi_nghiem_sensors.rviz (Views > DemoVideo) hoặc launch mặc định.')
+print('RViz: open robot_thi_nghiem_sensors.rviz (Views > DemoVideo) or use the default launch.')
 PY

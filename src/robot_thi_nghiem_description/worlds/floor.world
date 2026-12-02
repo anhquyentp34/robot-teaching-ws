@@ -29,7 +29,7 @@
       </link>
     </model>
 
-    <!-- Vật cản quanh quỹ đạo R=1 m: mọi tâm ≥ 1.6 m (lidar có đích quét). -->
+    <!-- Obstacles around the R=1 m trajectory: all centers ≥ 1.6 m away (so the lidar has targets to scan). -->
     <model name="obstacle_box_front">
       <static>true</static>
       <pose>2.60 0.00 0.25 0 0 0</pose>
@@ -91,7 +91,7 @@
     <gravity>0 0 -9.81</gravity>
     <gui fullscreen='0'>
       <camera name='user_camera'>
-        <!-- View demo video (lưu từ GUI 2026-11-30) -->
+        <!-- Demo video view (saved from the GUI 2026-11-30) -->
         <pose>0.767611 -4.488311 2.696057 -0.000000 0.527643 1.572196</pose>
       </camera>
     </gui>

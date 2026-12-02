@@ -1,40 +1,40 @@
 <?xml version="1.0"?>
 <launch>
   <!--
-    Gazebo Noetic + RViz + robot thí nghiệm (mesh CAD).
+    Gazebo Noetic + RViz + experimental robot (CAD mesh).
 
     roslaunch robot_thi_nghiem_description gazebo.launch
-    stage:=1|2|3 (mặc định 3 = đầy đủ sensor, giống bản trước)
+    stage:=1|2|3 (default 3 = full sensors, same as the previous version)
     world:=default|lab_arena|lab_arena_obstacles (default = floor.world)
-    Không RViz: use_rviz:=false
-    Chỉ xem, không lái: start_teleop:=false
-    Không mở cửa sổ Gazebo: gui:=false
+    No RViz: use_rviz:=false
+    View only, no driving: start_teleop:=false
+    Do not open the Gazebo window: gui:=false
 
-    Spawn lab_arena: ưu tiên truyền spawn_x/y/yaw (run_stage.sh đọc arena.yaml).
-    Fallback trong launch phải khớp mặc định arena.yaml (1.0, 1.325, 0.0).
+    Spawn in lab_arena: prefer passing spawn_x/y/yaw explicitly (run_stage.sh reads arena.yaml).
+    The fallback in this launch file must match the arena.yaml defaults (1.0, 1.325, 0.0).
   -->
   <arg name="stage" default="3" doc="1=CAD+caster, 2=+diff drive, 3=+lidar/camera"/>
   <arg name="world" default="default" doc="default | lab_arena | lab_arena_obstacles"/>
-  <arg name="odom_source" default="plugin" doc="plugin | encoder (encoder can SDF *_encoder)"/>
-  <!-- true = bỏ plugin Gazebo camera, chạy realsense2_camera (USB thật). -->
+  <arg name="odom_source" default="plugin" doc="plugin | encoder (encoder needs the SDF *_encoder)"/>
+  <!-- true = drop the Gazebo camera plugin and run realsense2_camera (real USB camera). -->
   <arg name="use_realsense" default="false"/>
   <arg name="gui" default="true"/>
   <arg name="paused" default="false"/>
   <arg name="use_rviz" default="true"/>
   <arg name="start_teleop" default="true"/>
-  <arg name="teleop_delay" default="8.0" doc="Chờ spawn mesh CAD xong rồi mới bật bàn phím"/>
+  <arg name="teleop_delay" default="8.0" doc="Wait for the CAD mesh to finish spawning before enabling the keyboard"/>
   <arg name="spawn_delay" default="3.0"/>
   <arg name="max_vx" default="0.35"/>
   <arg name="max_wz" default="1.2"/>
 
-  <!-- Spawn: default floor (0,0,0); lab_* fallback = arena.yaml mặc định. -->
+  <!-- Spawn: default floor (0,0,0); lab_* fallback = arena.yaml defaults. -->
   <arg name="spawn_x" default="$(eval 1.0 if (arg('world') == 'lab_arena' or arg('world') == 'lab_arena_obstacles') else 0.0)"/>
   <arg name="spawn_y" default="$(eval 1.325 if (arg('world') == 'lab_arena' or arg('world') == 'lab_arena_obstacles') else 0.0)"/>
   <arg name="spawn_yaw" default="$(eval 0.0 if (arg('world') == 'lab_arena' or arg('world') == 'lab_arena_obstacles') else 0.0)"/>
-  <!-- Alias cũ: x/y/yaw — vẫn dùng được; mặc định = spawn_*. -->
+  <!-- Legacy aliases: x/y/yaw — still usable; default = spawn_*. -->
   <arg name="x" default="$(arg spawn_x)"/>
   <arg name="y" default="$(arg spawn_y)"/>
-  <!-- Đáy bánh thấp hơn gốc base_link đúng một bán kính. -->
+  <!-- The wheel bottom is exactly one radius below the base_link origin. -->
   <arg name="z" default="0.0325"/>
   <arg name="yaw" default="$(arg spawn_yaw)"/>
 
@@ -68,7 +68,7 @@
     <arg name="use_sim_time" value="true"/>
   </include>
 
-  <!-- URDF cho RViz / robot_state_publisher; SDF spawn Gazebo (màu CAD). -->
+  <!-- URDF for RViz / robot_state_publisher; SDF for the Gazebo spawn (CAD colors). -->
   <param name="robot_description" textfile="$(arg urdf_file)"/>
 
   <node pkg="gazebo_ros" type="spawn_model" name="spawn_robot_thi_nghiem" output="screen"
@@ -77,9 +77,9 @@
               -x $(arg x) -y $(arg y) -z $(arg z) -R 0 -P 0 -Y $(arg yaw)"
         launch-prefix="bash -c 'sleep $(arg spawn_delay); exec $0 $@'"/>
 
-  <!-- Stage 1: chưa có plugin Gazebo joint_state → ROS JSP (khớp = 0).
-       Stage 2/3: plugin libgazebo_ros_joint_state_publisher.so phát /joint_states —
-       KHÔNG chạy ROS JSP (tránh trùng). -->
+  <!-- Stage 1: no Gazebo joint_state plugin yet → use the ROS JSP (joints = 0).
+       Stage 2/3: the libgazebo_ros_joint_state_publisher.so plugin publishes /joint_states —
+       do NOT run the ROS JSP (avoids duplicates). -->
   <node if="$(eval int(arg('stage')) == 1)"
         pkg="joint_state_publisher" type="joint_state_publisher"
         name="joint_state_publisher" output="screen"/>
@@ -91,8 +91,8 @@
   <node if="$(arg use_rviz)" pkg="rviz" type="rviz" name="rviz" output="screen"
         args="-d $(arg rviz_config)"/>
 
-  <!-- Teleop chỉ hữu ích từ stage 2 (có /cmd_vel).
-       Dùng bool(arg(...)) — CLI start_teleop:=true thành bool True; default XML là str. -->
+  <!-- Teleop is only useful from stage 2 on (/cmd_vel exists).
+       Use bool(arg(...)) — CLI start_teleop:=true becomes bool True; the XML default is a str. -->
   <node if="$(eval str(arg('start_teleop')).lower() in ['true', '1'] and int(arg('stage')) >= 2)"
         pkg="teaching_robot_teleop" type="robot_keyboard_teleop.py"
         name="robot_keyboard_teleop" output="screen"
@@ -110,7 +110,7 @@
     <param name="wz_cw" value="$(arg max_wz)"/>
   </node>
 
-  <!-- Driver USB thật (realsense2_camera). Cần model *_realsense (không plugin openni). -->
+  <!-- Real USB driver (realsense2_camera). Requires the *_realsense model (no openni plugin). -->
   <include if="$(eval str(arg('use_realsense')).lower() in ['true', '1'] and int(arg('stage')) >= 3)"
            file="$(find robot_thi_nghiem_description)/launch/realsense_d436.launch"/>
 </launch>

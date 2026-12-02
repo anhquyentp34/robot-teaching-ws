@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Minh họa quy trình: CAD URDF → build stage 1/2/3 → gợi ý chạy robot đang dùng.
+# Demonstrates the workflow: CAD URDF → build stage 1/2/3 → suggests commands to run the robot.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -15,57 +15,57 @@ fi
 
 cat <<'EOF'
 ============================================================
-  QUY TRINH: CAD  -->  ROBOT GAZEBO (stage 1 / 2 / 3)
+  WORKFLOW: CAD  -->  GAZEBO ROBOT (stage 1 / 2 / 3)
 ============================================================
 
   [CAD]  urdf/robot_thi_nghiem.urdf  +  meshes/*.stl
            |
            |  build_gazebo_urdf.py --all
            v
-  Stage 1  CAD + caster          (chua /cmd_vel)
+  Stage 1  CAD + caster          (no /cmd_vel yet)
   Stage 2  + diff-drive          (/cmd_vel, /odom)
-  Stage 3  + lidar + camera      (/scan, /camera)  <-- bai 3-5
+  Stage 3  + lidar + camera      (/scan, /camera)  <-- exercises 3-5
            |
            v
   ./scripts/run_stage.sh 1|2|3
 
-  Chi tiet: HUONG_DAN_QUY_TRINH_CAD_SANG_ROBOT.md
+  Details: CAD_TO_ROBOT_WORKFLOW.md
 ============================================================
 EOF
 
 if [[ ! -f "$CAD" ]]; then
-  echo "Thieu CAD: $CAD" >&2
+  echo "Missing CAD: $CAD" >&2
   exit 1
 fi
-echo "[1/3] CAD goc: $CAD ($(wc -c <"$CAD") bytes)"
+echo "[1/3] Original CAD: $CAD ($(wc -c <"$CAD") bytes)"
 
 if [[ ! -f "$BUILD_PY" ]]; then
-  echo "Thieu script: $BUILD_PY" >&2
+  echo "Missing script: $BUILD_PY" >&2
   exit 1
 fi
 
-echo "[2/3] Sinh stage 1,2,3 (+ encoder) tu CAD ..."
+echo "[2/3] Generating stage 1,2,3 (+ encoder) from CAD ..."
 python3 "$BUILD_PY" --all
 
 echo
-echo "[3/3] File robot dang dung:"
+echo "[3/3] Robot files in use:"
 ls -la "$PKG"/urdf/robot_thi_nghiem_gazebo_stage{1,2,3}.urdf \
        "$PKG"/urdf/robot_thi_nghiem_gazebo_stage{1,2,3}.sdf 2>/dev/null || true
 
 cat <<'EOF'
 
 ------------------------------------------------------------
-Chay minh hoa (moi lenh 1 terminal, Ctrl-C roi chuyen stage):
+Demo run (one command per terminal; Ctrl-C, then switch stage):
 
   source env.sh
-  ./scripts/run_stage.sh 1                 # chi CAD + caster
-  ./scripts/run_stage.sh 2                 # + dieu khien
-  ./scripts/run_stage.sh 3 --world lab_arena   # + sensor + san lab
+  ./scripts/run_stage.sh 1                 # CAD + casters only
+  ./scripts/run_stage.sh 2                 # + control
+  ./scripts/run_stage.sh 3 --world lab_arena   # + sensors + lab arena
 
-Bai 4 mapping (san sach):
+Exercise 4 mapping (clean arena):
   ./scripts/run_stage.sh 3 --world lab_arena --no-rviz
 
-Bai 5 + vat can:
+Exercise 5 + obstacles:
   ./scripts/run_stage.sh 3 --world lab_arena_obstacles --no-rviz --no-teleop
 ------------------------------------------------------------
 EOF

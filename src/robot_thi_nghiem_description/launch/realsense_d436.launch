@@ -1,20 +1,20 @@
 <?xml version="1.0"?>
 <launch>
   <!--
-    Driver that: realsense2_camera (librealsense) cho RealSense D436.
+    Real driver: realsense2_camera (librealsense) for the RealSense D436.
 
-    Gan TF vao camera_link cua robot (URDF stage3_realsense).
-    Driver phat frame con: camera_depth_optical_frame, camera_color_optical_frame.
+    Attach the TF to the robot's camera_link (URDF stage3_realsense).
+    The driver publishes the child frames: camera_depth_optical_frame, camera_color_optical_frame.
 
-    Luu y SDK: D436 can librealsense >= 2.57.7. Goi ROS Noetic apt thuong
-    la 2.50 (chay duoc D435/D435i cung form).
+    SDK note: the D436 needs librealsense >= 2.57.7. The ROS Noetic apt package is
+    usually 2.50 (works with the D435/D435i, which share the same form factor).
 
-    Vi du: run_realsense.sh hoac run_stage.sh 3 use_realsense:=true
+    Example: run_realsense.sh or run_stage.sh 3 use_realsense:=true
   -->
   <arg name="serial_no" default="" doc="Serial USB; empty = first camera"/>
   <arg name="usb_port_id" default=""/>
   <arg name="camera" default="camera"/>
-  <!-- base_frame_id = camera_link (khop URDF robot). -->
+  <!-- base_frame_id = camera_link (matches the robot URDF). -->
   <arg name="tf_prefix" default="$(arg camera)"/>
   <arg name="enable_pointcloud" default="true"/>
   <arg name="align_depth" default="true"/>

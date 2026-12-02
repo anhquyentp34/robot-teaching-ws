@@ -1,6 +1,6 @@
 # Apt packages for robot-teaching-ws (Ubuntu 20.04 + ROS Noetic).
-# navigation / gmapping / TEB duoc clone vao src/ (xem src_overlay.repos).
-# File nay chi con thu vien he thong + Gazebo/RViz + libg2o (kho build).
+# navigation / gmapping / TEB are cloned into src/ (see src_overlay.repos).
+# This file now only lists system libraries + Gazebo/RViz + libg2o (hard to build).
 #
 # Base sim / viz
 ros-noetic-gazebo-ros-pkgs
@@ -10,7 +10,7 @@ ros-noetic-xacro
 ros-noetic-rviz
 ros-noetic-teleop-twist-keyboard
 #
-# Build deps cho overlay TEB / navigation (khong clone)
+# Build deps for the TEB / navigation overlay (not cloned)
 ros-noetic-libg2o
 ros-noetic-tf
 ros-noetic-tf2-geometry-msgs

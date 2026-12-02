@@ -3,7 +3,7 @@
        xmlns:interface="http://playerstage.sourceforge.net/gazebo/xmlschema/#interface" 
        xmlns:sensor="http://playerstage.sourceforge.net/gazebo/xmlschema/#sensor" 
        xmlns:xacro="http://ros.org/wiki/xacro">
-  <!-- Workspace giảng dạy: tắt lidar Gazebo mặc định (tránh /scan, xung đột khi spawn 2 robot) -->
+  <!-- Teaching workspace: Gazebo lidar disabled by default (avoids /scan and conflicts when spawning 2 robots) -->
   <xacro:arg name="enable_lidar" default="false"/>
   <!--==========================================================--> 
   <!-- KINECT ATTACHMENT -->
@@ -152,13 +152,13 @@
       <sensor type="gpu_ray" name="head_hokuyo_sensor">
           <pose>0 0 0 0 0 0</pose>
           <visualize>true</visualize>
-          <update_rate>10</update_rate> <!-- Sửa tần số quét từ 40Hz -> 10Hz -->
+          <update_rate>10</update_rate> <!-- Changed the scan rate from 40Hz -> 10Hz -->
           <ray>
               <scan>
                   <horizontal>
-                      <samples>400</samples> <!-- Sửa số mẫu từ 720 -> 400 để tương ứng với độ phân giải 0.9° -->
-                      <resolution>1</resolution> <!-- Chỉnh sửa để đạt 360° (2π rad) -->
-                      <min_angle>0.0</min_angle> <!-- Chỉnh sửa để có góc quét từ 0° -->
+                      <samples>400</samples> <!-- Changed the sample count from 720 -> 400 to match a 0.9° resolution -->
+                      <resolution>1</resolution> <!-- Adjusted to cover 360° (2π rad) -->
+                      <min_angle>0.0</min_angle> <!-- Adjusted so the scan starts from 0° -->
                       <max_angle>6.2831184</max_angle>
                       <!-- <min_angle>-2.268928028</min_angle> -->
                       <!-- <max_angle>2.268928028</max_angle>    -->
@@ -168,12 +168,12 @@
                   <min>0.15</min>
                   <max>12.0</max>
                   <!-- <resolution>0.01</resolution> -->
-                  <resolution>0.005</resolution> <!-- Giảm độ phân giải để mô phỏng chính xác hơn -->
+                  <resolution>0.005</resolution> <!-- Reduced the resolution to simulate more accurately -->
               </range>
               <noise>
                   <type>gaussian</type>
                   <mean>0.0</mean>
-                  <stddev>0.005</stddev> <!-- Giảm độ nhiễu xuống 0.005 để sát với thực tế hơn -->
+                  <stddev>0.005</stddev> <!-- Reduced the noise to 0.005 to be closer to reality -->
                   <!-- <stddev>0.01</stddev> -->
               </noise>
           </ray>

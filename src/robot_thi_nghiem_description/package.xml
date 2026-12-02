@@ -2,7 +2,7 @@
 <package format="2">
   <name>robot_thi_nghiem_description</name>
   <version>0.1.0</version>
-  <description>Mô phỏng Gazebo Noetic cho khung robot thí nghiệm (mesh CAD + dẫn động vi sai).</description>
+  <description>Gazebo Noetic simulation of the experimental robot chassis (CAD mesh + differential drive).</description>
   <maintainer email="maintainer@example.com">quyenanhpt</maintainer>
   <license>BSD</license>
 

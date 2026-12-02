@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# AMCL + move_base (A* + TEB). Can stage 3; tat gmapping.
+# AMCL + move_base (A* + TEB). Requires stage 3; turn gmapping off.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -35,15 +35,15 @@ while [[ $# -gt 0 ]]; do
       cat <<'EOF'
 Usage: ./scripts/run_navigation.sh [--no-rviz] [--map PATH] [--odom-source plugin|encoder] [--local-planner dwa|teb]
 
-Bai 5 (map gmapping) — tat gmapping + tat teleop:
+Exercise 5 (gmapping map) — turn off gmapping and teleop:
   source env.sh && ./scripts/run_stage.sh 3 --world lab_arena --no-rviz --no-teleop
   source env.sh && ./scripts/run_navigation.sh --map maps/lab_arena.yaml
-  # TEB: them --local-planner teb
+  # TEB: add --local-planner teb
 
-Map GT mac dinh (DWA):
+Default GT map (DWA):
   source env.sh && ./scripts/run_navigation.sh
 
-2D Nav Goal tren RViz (Fixed Frame=map). AMCL luon bat.
+2D Nav Goal in RViz (Fixed Frame=map). AMCL is always on.
 EOF
       exit 0
       ;;
@@ -88,20 +88,20 @@ MAP_DIR="$(cd "$(dirname "$MAP_FILE")" && pwd)"
 MAP_FILE="$MAP_DIR/$(basename "$MAP_FILE")"
 
 if ! rostopic list >/dev/null 2>&1; then
-  echo "ROS master chua chay. Mo run_stage / run_lab_nav truoc." >&2
+  echo "ROS master is not running. Start run_stage / run_lab_nav first." >&2
   exit 1
 fi
 for t in /scan /odom; do
-  rostopic list | grep -qx "$t" || { echo "Thieu $t (can stage 3)" >&2; exit 1; }
+  rostopic list | grep -qx "$t" || { echo "Missing $t (stage 3 required)" >&2; exit 1; }
 done
 
 if rosnode list 2>/dev/null | grep -q slam_gmapping; then
-  echo "Dang co slam_gmapping — tat mapping roi chay lai navigation." >&2
+  echo "slam_gmapping is running — stop mapping, then re-run navigation." >&2
   exit 1
 fi
 if rosnode list 2>/dev/null | grep -q robot_keyboard_teleop; then
-  echo "Canh bao: robot_keyboard_teleop dang chay — se de /cmd_vel cua move_base." >&2
-  echo "  Restart stage voi --no-teleop, hoac: rosnode kill /robot_keyboard_teleop" >&2
+  echo "Warning: robot_keyboard_teleop is running — it will override move_base's /cmd_vel." >&2
+  echo "  Restart the stage with --no-teleop, or: rosnode kill /robot_keyboard_teleop" >&2
 fi
 echo "navigation AMCL: map=$MAP_FILE init=($INIT_X,$INIT_Y,$INIT_A) odom=$ODOM_SOURCE planner=$LOCAL_PLANNER rviz=$USE_RVIZ"
 

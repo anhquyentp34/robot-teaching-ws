@@ -82,11 +82,11 @@ if ((${#missing[@]} > 0)); then
   fi
 fi
 
-# pynput (teleop ban phim) — pip user neu thieu
+# pynput (keyboard teleop) — pip user install if missing
 if python3 -c "import pynput" 2>/dev/null; then
   ok "python3 pynput"
 else
-  note "pynput missing (teleop ban phim)"
+  note "pynput missing (keyboard teleop)"
   if ((DO_INSTALL)); then
     python3 -m pip install --user pynput && ok "pip install pynput" || bad "pip install pynput failed"
   else
@@ -94,8 +94,8 @@ else
   fi
 fi
 
-# --- Clone ROS stacks vao src/ (navigation, gmapping, TEB, ...) ---
-# Chi khi --install (can git + mang). Danh sach: scripts/src_overlay.repos
+# --- Clone ROS stacks into src/ (navigation, gmapping, TEB, ...) ---
+# Only with --install (needs git + network). List: scripts/src_overlay.repos
 SRC_REPOS="$REPO_ROOT/scripts/src_overlay.repos"
 clone_src_overlay() {
   local dest url branch commit target
@@ -110,7 +110,7 @@ clone_src_overlay() {
         continue
       fi
       echo "Cloning $dest ($branch @ ${commit:0:8}) -> src/$dest ..."
-      # depth 1 tai tip co the khong chua SHA ghim → clone branch day du roi checkout
+      # A depth-1 clone of the tip may not contain the pinned SHA → clone the full branch, then check out
       if ! git clone -b "$branch" "$url" "$target"; then
         bad "git clone failed: $dest"
         continue
@@ -120,7 +120,7 @@ clone_src_overlay() {
       if git -C "$target" checkout -q "$commit" 2>/dev/null; then
         ok "src/$dest @ ${commit:0:8}"
       else
-        # fetch neu clone cu chua co SHA
+        # fetch if the existing clone does not have the SHA
         git -C "$target" fetch --depth 1 origin "$commit" 2>/dev/null || git -C "$target" fetch origin "$branch" || true
         if git -C "$target" checkout -q "$commit" 2>/dev/null; then
           ok "src/$dest @ ${commit:0:8}"
@@ -138,7 +138,7 @@ if ((DO_INSTALL)); then
   echo "Cloning third-party stacks into $REPO_ROOT/src ..."
   clone_src_overlay
 else
-  # Neu chua co overlay: canh bao (van co the dung apt neu da cai san)
+  # If the overlay is missing: warn (apt packages can still be used if already installed)
   missing_src=0
   for d in navigation teb_local_planner slam_gmapping; do
     if [[ ! -d "$REPO_ROOT/src/$d" ]]; then
@@ -147,7 +147,7 @@ else
     fi
   done
   if ((missing_src)); then
-    note "Chua co navigation/TEB/gmapping trong src/ — chay: ./scripts/setup_noetic.sh --install"
+    note "navigation/TEB/gmapping not found in src/ — run: ./scripts/setup_noetic.sh --install"
   else
     ok "src overlay (navigation/TEB/gmapping) present"
   fi
@@ -277,7 +277,7 @@ echo "FAIL (${#fail[@]}): ${fail[*]:-}"
 echo "WARN (${#warn[@]}): ${warn[*]:-}"
 echo
 echo "Next (any machine after clone):"
-echo "  ./scripts/setup_noetic.sh --install   # apt + clone stacks vao src/ + build"
+echo "  ./scripts/setup_noetic.sh --install   # apt + clone stacks into src/ + build"
 echo "  source $ENV_SH"
 echo "  ./scripts/run_lab_nav.sh              # Gazebo lab_arena + A*/TEB + RViz 2D Nav Goal"
 echo "Overlay repos: $SRC_REPOS -> $REPO_ROOT/src/{navigation,teb_local_planner,...}"

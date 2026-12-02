@@ -2,7 +2,7 @@
 <package format="2">
   <name>teaching_robot_teleop</name>
   <version>1.0.0</version>
-  <description>Teleop bàn phím chung (pynput) cho robot diff và omni trong workspace giảng dạy.</description>
+  <description>Shared keyboard teleop (pynput) for the diff and omni robots in the teaching workspace.</description>
   <maintainer email="user@example.com">Teaching</maintainer>
   <license>BSD</license>
   <buildtool_depend>catkin</buildtool_depend>

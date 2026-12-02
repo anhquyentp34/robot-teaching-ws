@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Mot lenh: Gazebo lab_arena stage 3 + AMCL + A*/TEB + RViz (2D Nav Goal).
+# One command: Gazebo lab_arena stage 3 + AMCL + A*/TEB + RViz (2D Nav Goal).
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -26,7 +26,7 @@ if [[ -f "$REPO_ROOT/env.sh" ]]; then
   # shellcheck source=/dev/null
   source "$REPO_ROOT/env.sh"
 else
-  echo "Thieu env.sh — chay ./scripts/setup_noetic.sh truoc." >&2
+  echo "env.sh missing — run ./scripts/setup_noetic.sh first." >&2
   exit 1
 fi
 
@@ -37,7 +37,7 @@ MAP_FILE="$PKG/maps/lab_arena_gt.yaml"
 WORLD_FILE="$PKG/worlds/lab_arena.world"
 
 [[ -f "$PKG/urdf/robot_thi_nghiem_gazebo_stage3.urdf" ]] || {
-  echo "Thieu URDF stage3 — chay ./scripts/setup_noetic.sh" >&2
+  echo "Stage 3 URDF missing — run ./scripts/setup_noetic.sh" >&2
   exit 1
 }
 if [[ "$ODOM_SOURCE" == "encoder" && ! -f "$PKG/urdf/robot_thi_nghiem_gazebo_stage3_encoder.sdf" ]]; then
@@ -75,9 +75,9 @@ for _ in $(seq 1 120); do
   fi
   sleep 1
 done
-((ok)) || { echo "Timeout cho /scan /odom"; exit 1; }
+((ok)) || { echo "Timed out waiting for /scan /odom"; exit 1; }
 
-echo "[2/2] AMCL + A*+DWA (muot) + RViz. TEB: them local_planner:=teb neu can day."
+echo "[2/2] AMCL + A*+DWA (smooth) + RViz. For TEB, add local_planner:=teb."
 roslaunch robot_thi_nghiem_description navigation.launch \
   "map_file:=${MAP_FILE}" \
   use_rviz:=true \

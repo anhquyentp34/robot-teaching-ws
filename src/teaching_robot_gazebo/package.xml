@@ -2,7 +2,7 @@
 <package format="2">
   <name>teaching_robot_gazebo</name>
   <version>1.0.0</version>
-  <description>Launch Gazebo + bàn phím cho robot diff (robot_description) và omni (x_omni4wd).</description>
+  <description>Gazebo + keyboard launch files for the diff (robot_description) and omni (x_omni4wd) robots.</description>
   <maintainer email="user@example.com">Teaching</maintainer>
   <license>BSD</license>
   <buildtool_depend>catkin</buildtool_depend>

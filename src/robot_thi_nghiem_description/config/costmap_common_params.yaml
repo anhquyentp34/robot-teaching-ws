@@ -1,5 +1,5 @@
-# Footprint AABB + inflation — ý ICR2026 (cost_scaling mềm) nhưng scale robot lab.
-# ICR omni: robot_radius 0.26, inflation 0.35. Lab: nửa rộng ~0.092 → inflation nhỏ.
+# AABB footprint + inflation — follows the ICR2026 approach (soft cost_scaling) but scaled to the lab robot.
+# ICR omni: robot_radius 0.26, inflation 0.35. Lab robot: half-width ~0.092 → small inflation.
 # x∈[-0.106,0.106], y∈[-0.0919,0.0919]
 footprint: [[0.106, 0.092], [0.106, -0.092], [-0.106, -0.092], [-0.106, 0.092]]
 
@@ -17,7 +17,7 @@ scan:
   observation_persistence: 0.0
   inf_is_valid: true
 
-# Hành lang 0.60: inflation nhỏ — 0.08 từng làm DWA “failed to produce path”
-# khi robot sát vách (GUI). Giữ scaling mềm kiểu ICR.
+# 0.60 corridor: keep inflation small — 0.08 once made DWA report “failed to produce path”
+# when the robot was close to the partition (GUI). Keep the soft ICR-style scaling.
 inflation_radius: 0.05
 cost_scaling_factor: 4.0

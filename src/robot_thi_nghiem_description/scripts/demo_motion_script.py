@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Kịch bản demo: tiến 2 m, lùi 1 m, quay ±360°, rồi quỹ đạo tròn tâm (0,0) R=1 m."""
+"""Demo script: forward 2 m, backward 1 m, spin ±360°, then a circular trajectory centered at (0,0) with R=1 m."""
 import math
 import time
 
@@ -20,7 +20,7 @@ WZ = 0.50  # rad/s
 CIRCLE_CX = 0.0
 CIRCLE_CY = 0.0
 CIRCLE_R = 1.0  # m
-CIRCLE_VX = 0.22  # m/s trên cung tròn (chậm hơn → bám R tốt hơn)
+CIRCLE_VX = 0.22  # m/s on the circular arc (slower → tracks R better)
 
 
 def reset_trailing(xy=(0.0, 0.0), yaw=0.0):
@@ -79,7 +79,7 @@ def wrap_pi(a):
 
 
 def yaw_from_quat(q):
-    # yaw từ quaternion (odom flat)
+    # yaw from quaternion (flat odom)
     siny_cosp = 2.0 * (q.w * q.z + q.x * q.y)
     cosy_cosp = 1.0 - 2.0 * (q.y * q.y + q.z * q.z)
     return math.atan2(siny_cosp, cosy_cosp)
@@ -104,7 +104,7 @@ def wait_odom(odom, timeout=10.0):
     while not odom.ok and time.time() - t0 < timeout and not rospy.is_shutdown():
         time.sleep(0.05)
     if not odom.ok:
-        raise RuntimeError("Không nhận được /odom")
+        raise RuntimeError("Did not receive /odom")
 
 
 def orbit_circle(
@@ -117,16 +117,16 @@ def orbit_circle(
     laps=1.0,
     ccw=True,
 ):
-    """Từ vị trí hiện tại: vào quỹ đạo tròn tâm (cx,cy) bán kính radius, chạy `laps` vòng."""
+    """From the current position: enter a circular trajectory centered at (cx,cy) with the given radius and run `laps` laps."""
     wait_odom(odom)
     sign = 1.0 if ccw else -1.0
     k_yaw = 2.2
     k_rad = 1.6
 
-    # --- A) Đưa về đúng bán kính (tiến ra ngoài / về tâm) ---
+    # --- A) Bring the robot to the correct radius (move outward / toward the center) ---
     r0 = math.hypot(odom.x - cx, odom.y - cy)
     rospy.loginfo(
-        "quỹ đạo tròn tâm (%.2f,%.2f) R=%.2f từ (%.2f,%.2f) r=%.2f",
+        "circular trajectory centered (%.2f,%.2f) R=%.2f from (%.2f,%.2f) r=%.2f",
         cx,
         cy,
         radius,
@@ -138,10 +138,10 @@ def orbit_circle(
     while not rospy.is_shutdown() and time.time() - t_approach0 < 25.0:
         dx, dy = odom.x - cx, odom.y - cy
         r = math.hypot(dx, dy)
-        err = r - radius  # >0 quá xa tâm, <0 quá gần
+        err = r - radius  # >0 too far from the center, <0 too close
         if abs(err) < 0.05:
             break
-        # err<0 → hướng ra ngoài; err>0 → hướng về tâm
+        # err<0 → head outward; err>0 → head toward the center
         target_yaw = math.atan2(dy, dx) if err < 0 else math.atan2(-dy, -dx)
         yaw_err = wrap_pi(target_yaw - odom.yaw)
         tw = Twist()
@@ -155,7 +155,7 @@ def orbit_circle(
     pub.publish(Twist())
     time.sleep(0.3)
 
-    # --- B) Xoay cho đúng tiếp tuyến ---
+    # --- B) Rotate to the correct tangent ---
     dx, dy = odom.x - cx, odom.y - cy
     theta = math.atan2(dy, dx)
     tangent = theta + sign * (math.pi / 2.0)
@@ -164,7 +164,7 @@ def orbit_circle(
         yaw_err = wrap_pi(tangent - odom.yaw)
         if abs(yaw_err) < 0.08:
             break
-        # cập nhật tangent theo vị trí hiện tại
+        # update the tangent from the current position
         theta = math.atan2(odom.y - cy, odom.x - cx)
         tangent = theta + sign * (math.pi / 2.0)
         yaw_err = wrap_pi(tangent - odom.yaw)
@@ -175,13 +175,13 @@ def orbit_circle(
     pub.publish(Twist())
     time.sleep(0.2)
 
-    # --- C) Pure pursuit trên cung: điểm nhìn trước α rad, theo dõi Δθ ---
+    # --- C) Pure pursuit on the arc: look-ahead point α rad ahead, track Δθ ---
     theta_prev = math.atan2(odom.y - cy, odom.x - cx)
     traveled = 0.0
     goal = laps * 2.0 * math.pi
-    lookahead = 0.45  # rad trên vòng (~26°)
-    rospy.loginfo("bắt đầu chạy cung tròn (ccw=%s), mục tiêu Δθ=%.1f°", ccw, math.degrees(goal))
-    # Đánh dấu cho eval: chỉ đo trong pha vòng
+    lookahead = 0.45  # rad along the circle (~26°)
+    rospy.loginfo("starting circular arc (ccw=%s), target Δθ=%.1f°", ccw, math.degrees(goal))
+    # Marker for eval: only measure during the circle phase
     try:
         with open("/tmp/demo_circle_phase.txt", "w") as f:
             f.write(f"start {time.time()} {odom.x} {odom.y}\n")
@@ -199,14 +199,14 @@ def orbit_circle(
         if traveled >= goal - 0.05:
             break
 
-        # Điểm nhìn trước trên vòng hơi lớn hơn R (pure-pursuit hay cắt vào trong)
+        # The look-ahead point on the circle is slightly larger than R (pure pursuit tends to cut inward)
         th_t = theta + sign * lookahead
         r_pursue = radius + 0.06
         tx = cx + r_pursue * math.cos(th_t)
         ty = cy + r_pursue * math.sin(th_t)
         bearing = math.atan2(ty - odom.y, tx - odom.x)
         yaw_err = wrap_pi(bearing - odom.yaw)
-        # Giảm tốc nhẹ nếu lệch hướng lớn
+        # Slow down slightly if the heading error is large
         speed = vx * (1.0 if abs(yaw_err) < 0.6 else 0.55)
 
         tw = Twist()
@@ -225,7 +225,7 @@ def orbit_circle(
     pub.publish(Twist())
     time.sleep(0.4)
     rospy.loginfo(
-        "xong quỹ đạo tròn: Δθ=%.1f° vị trí (%.2f,%.2f) r=%.2f",
+        "circular trajectory done: Δθ=%.1f° position (%.2f,%.2f) r=%.2f",
         math.degrees(traveled),
         odom.x,
         odom.y,
@@ -249,18 +249,18 @@ def main():
 
     reset_trailing(xy=(0.0, 0.0), yaw=0.0)
 
-    # 1) tiến 2 m
-    drive(pub, VX, 0.0, 2.0 / VX, "tiến 2 m")
-    # 2) lùi 1 m
-    drive(pub, -VX, 0.0, 1.0 / VX, "lùi 1 m")
-    # 3) quay phải 360° (wz < 0 trong quy ước ROS)
-    drive(pub, 0.0, -WZ, (2.0 * math.pi) / WZ, "quay phải 360°")
-    # 4) quay trái 360°
-    drive(pub, 0.0, WZ, (2.0 * math.pi) / WZ, "quay trái 360°")
-    # 5) quỹ đạo tròn tâm (0,0) bán kính 1 m từ vị trí hiện tại (~1 vòng CCW)
+    # 1) forward 2 m
+    drive(pub, VX, 0.0, 2.0 / VX, "forward 2 m")
+    # 2) backward 1 m
+    drive(pub, -VX, 0.0, 1.0 / VX, "backward 1 m")
+    # 3) turn right 360° (wz < 0 in the ROS convention)
+    drive(pub, 0.0, -WZ, (2.0 * math.pi) / WZ, "turn right 360°")
+    # 4) turn left 360°
+    drive(pub, 0.0, WZ, (2.0 * math.pi) / WZ, "turn left 360°")
+    # 5) circular trajectory centered at (0,0) with radius 1 m from the current position (~1 CCW lap)
     orbit_circle(pub, odom, cx=0.0, cy=0.0, radius=1.0, vx=CIRCLE_VX, laps=1.0, ccw=True)
 
-    rospy.loginfo("kịch bản xong")
+    rospy.loginfo("script finished")
 
 
 if __name__ == "__main__":

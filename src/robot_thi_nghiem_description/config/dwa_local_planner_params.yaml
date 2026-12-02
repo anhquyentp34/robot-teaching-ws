@@ -1,8 +1,8 @@
-# DWA — tham khảo cấu trúc ICR2026/dwa_local_planner_params.yaml
-# (x_omni4wd holonomic), đã scale cho robot VI SAI lab (max_vel_y=0, sân 2×2).
-# KHÔNG copy số omni (vx/vy 0.45 / holonomic_robot).
+# DWA — structure based on ICR2026/dwa_local_planner_params.yaml
+# (x_omni4wd holonomic), rescaled for the lab DIFFERENTIAL-DRIVE robot (max_vel_y=0, 2×2 arena).
+# Do NOT copy the omni numbers (vx/vy 0.45 / holonomic_robot).
 DWAPlannerROS:
-  # Diff-drive — chậm hơn omni ICR cho sim CAD nhỏ
+  # Diff-drive — slower than the ICR omni for the small CAD sim
   max_vel_x: 0.28
   min_vel_x: 0.0
   max_vel_y: 0.0
@@ -17,14 +17,14 @@ DWAPlannerROS:
   acc_lim_theta: 0.85
   acc_lim_trans: 0.40
 
-  # Goal — ICR dùng 0.4/0.6 (robot lớn); lab nhỏ → chặt hơn
+  # Goal — ICR uses 0.4/0.6 (large robot); small lab robot → tighter
   xy_goal_tolerance: 0.12
   yaw_goal_tolerance: 0.40
   latch_xy_goal_tolerance: true
   trans_stopped_vel: 0.05
   theta_stopped_vel: 0.05
 
-  # Forward simulation — theo ICR (sim_time/samples), rút nhẹ cho sân 2 m
+  # Forward simulation — follows ICR (sim_time/samples), slightly shortened for the 2 m arena
   sim_time: 2.0
   sim_granularity: 0.025
   angular_sim_granularity: 0.05
@@ -33,10 +33,10 @@ DWAPlannerROS:
   vth_samples: 20
   controller_frequency: 10.0
 
-  # Scoring — giữ bias ICR; occdist thấp vừa để còn lối hành lang 0.60
+  # Scoring — keep the ICR bias; moderately low occdist so the 0.60 corridor stays passable
   path_distance_bias: 32.0
   goal_distance_bias: 24.0
-  # Thấp: tránh “failed to produce path” khi inflation/costmap sát footprint
+  # Low: avoids “failed to produce path” when inflation/costmap is close to the footprint
   occdist_scale: 0.01
   forward_point_distance: 0.3
   stop_time_buffer: 0.2

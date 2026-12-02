@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gửi một Navigate goal (frame map) tới move_base — dùng thử A*+TEB không cần RViz."""
+"""Send a single navigation goal (map frame) to move_base — try A*+TEB without RViz."""
 from __future__ import annotations
 
 import argparse

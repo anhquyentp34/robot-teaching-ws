@@ -1,55 +1,55 @@
-# Sân lab Thầy Tùng — robot thí nghiệm hai bánh vi sai.
-# Đổi số ở đây rồi chạy:
+# Lab arena — experimental two-wheel differential-drive robot.
+# Change the numbers here, then run:
 #   python3 scripts/build_world.py
 #   python3 scripts/build_world.py --yaml config/arena_obstacles.yaml --out worlds/lab_arena_obstacles.world
-# (hoặc ./scripts/setup_noetic.sh).
+# (or ./scripts/setup_noetic.sh).
 #
-# Hệ tọa độ (nhìn từ trên xuống): x sang phải, y lên trên.
-# Gốc (0,0) = giao TIM tường trái và TIM tường dưới.
+# Coordinate system (top-down view): x to the right, y up.
+# Origin (0,0) = intersection of the left wall CENTERLINE and the bottom wall CENTERLINE.
 
-# --- Tim tường bao (centerline) ---
-# Khoảng cách giữa tim tường trái và tim tường phải [m].
+# --- Outer wall centerlines ---
+# Distance between the left and right wall centerlines [m].
 arena_width: 2.0
-# Khoảng cách giữa tim tường dưới và tim tường trên [m].
-# Tổng thể tim→tim: arena_width × arena_height = 2.0 × 2.0 m.
+# Distance between the bottom and top wall centerlines [m].
+# Overall centerline-to-centerline size: arena_width × arena_height = 2.0 × 2.0 m.
 arena_height: 2.0
 
-# Độ dày tường bao [m].
+# Outer wall thickness [m].
 wall_thickness: 0.05
 
-# --- Thông thủy (clear width / clear opening) ---
-# Hành lang dưới: khoảng trống thông thủy theo y giữa mặt trong tường dưới
-# và mặt dưới vách ngăn [m].
+# --- Clear widths (clear width / clear opening) ---
+# Bottom corridor: clear gap along y between the inner face of the bottom wall
+# and the underside of the partition [m].
 corridor_clear_width: 0.60
-# Lối vào bên trái: khoảng trống thông thủy theo x giữa mặt trong tường trái
-# và đầu trái vách ngăn [m].
+# Left entrance: clear gap along x between the inner face of the left wall
+# and the left end of the partition [m].
 entrance_clear_width: 0.50
 
-# --- Vách ngăn ngang ---
-# GIẢ ĐỊNH: bằng wall_thickness (chưa đo riêng).
-partition_thickness: 0.05  # GIẢ ĐỊNH
+# --- Horizontal partition ---
+# ASSUMED: equal to wall_thickness (not measured separately).
+partition_thickness: 0.05  # ASSUMED
 
-# Chiều cao tường và vách [m].
-# GIẢ ĐỊNH 0.5 m — cao hơn mặt lidar (z ≈ 0.305 m trong base_link) để lidar thấy.
-wall_height: 0.5  # GIẢ ĐỊNH
+# Wall and partition height [m].
+# ASSUMED 0.5 m — higher than the lidar plane (z ≈ 0.305 m in base_link) so the lidar can see it.
+wall_height: 0.5  # ASSUMED
 
-# --- Spawn robot (gốc base_link trên sàn) ---
-# GIẢ ĐỊNH: giữa phòng lớn phía trên vách; hướng +x.
-# spawn_y ≈ trung điểm (mặt trên vách … mặt trong tường trên)
-#   = (0.675 + 1.975) / 2 = 1.325 với sân 2×2, hành lang 0.60.
-spawn_x: 1.0  # GIẢ ĐỊNH
-spawn_y: 1.325  # GIẢ ĐỊNH
-spawn_yaw: 0.0  # GIẢ ĐỊNH
+# --- Robot spawn (base_link origin on the floor) ---
+# ASSUMED: middle of the large room above the partition; heading +x.
+# spawn_y ≈ midpoint (top face of the partition … inner face of the top wall)
+#   = (0.675 + 1.975) / 2 = 1.325 for the 2×2 arena with a 0.60 corridor.
+spawn_x: 1.0  # ASSUMED
+spawn_y: 1.325  # ASSUMED
+spawn_yaw: 0.0  # ASSUMED
 
-# Bai 4 mapping: KHONG vat can (obstacles trong arena_obstacles.yaml).
+# Exercise 4 mapping: NO obstacles (obstacles are in arena_obstacles.yaml).
 obstacles: []
 
-# Ghi chú hình học suy ra (không phải input; build_world.py tính lại):
-#   mặt trong tường trái  x = +wall_thickness/2
-#   mặt trong tường phải  x = arena_width - wall_thickness/2
-#   mặt trong tường dưới  y = +wall_thickness/2
-#   mặt trong tường trên  y = arena_height - wall_thickness/2
-#   mặt dưới vách         y = wall_thickness/2 + corridor_clear_width
-#   mặt trên vách         y = mặt dưới vách + partition_thickness
-#   đầu trái vách         x = wall_thickness/2 + entrance_clear_width
-#   đầu phải vách         x = arena_width - wall_thickness/2  (sát mặt trong tường phải)
+# Derived geometry notes (not inputs; build_world.py recomputes them):
+#   inner face of left wall    x = +wall_thickness/2
+#   inner face of right wall   x = arena_width - wall_thickness/2
+#   inner face of bottom wall  y = +wall_thickness/2
+#   inner face of top wall     y = arena_height - wall_thickness/2
+#   partition underside        y = wall_thickness/2 + corridor_clear_width
+#   partition top face         y = partition underside + partition_thickness
+#   partition left end         x = wall_thickness/2 + entrance_clear_width
+#   partition right end        x = arena_width - wall_thickness/2  (flush with the inner face of the right wall)

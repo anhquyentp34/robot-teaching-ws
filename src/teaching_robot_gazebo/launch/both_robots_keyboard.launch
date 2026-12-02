@@ -1,8 +1,8 @@
 <?xml version="1.0"?>
 <launch>
   <!--
-    Spawn CẢ HAI robot tuần tự + MỘT bàn phím /cmd_vel.
-    Sửa lỗi spawn đồng thời và thiếu param robot_description cho gazebo_ros_control.
+    Spawn BOTH robots sequentially + ONE keyboard on /cmd_vel.
+    Fixes the simultaneous-spawn problem and the missing robot_description param for gazebo_ros_control.
 
     roslaunch teaching_robot_gazebo both_robots_keyboard.launch
   -->
@@ -42,7 +42,7 @@
   <param name="omni_robot_description"
          textfile="$(find x_omni4wd_description)/urdf/x_omni4wd_description.urdf"/>
 
-  <!-- Spawn tuần tự: mỗi lần copy URDF -> robot_description rồi spawn -->
+  <!-- Sequential spawn: each time, copy the URDF -> robot_description, then spawn -->
   <node pkg="teaching_robot_gazebo" type="spawn_urdf_delayed.py" name="spawn_diffbot" output="screen"
         args="$(arg diff_spawn_delay) diff_robot_description diffbot_teaching
               $(arg diff_x) $(arg diff_y) $(arg diff_z) 0"/>

@@ -8,7 +8,7 @@
       <uri>model://sun</uri>
     </include>
 
-    <!-- Lưới tham chiếu cho giảng dạy -->
+    <!-- Reference grid for teaching -->
     <model name="grid_line_x">
       <static>true</static>
       <link name="link">

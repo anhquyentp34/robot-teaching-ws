@@ -1,12 +1,12 @@
-# TEB — tham khảo ICR2026/teb_local_planner_params_omni.yaml (cấu trúc/weight),
-# scale cho VI SAI (weight_kinematics_nh cao, max_vel_y=0). Bật: local_planner:=teb
-# KHÔNG copy tốc độ omni (1.2 m/s) hay inflation 0.35 (quá lớn với robot lab).
+# TEB — based on ICR2026/teb_local_planner_params_omni.yaml (structure/weights),
+# rescaled for DIFFERENTIAL DRIVE (high weight_kinematics_nh, max_vel_y=0). Enable with: local_planner:=teb
+# Do NOT copy the omni speed (1.2 m/s) or the 0.35 inflation (too large for the lab robot).
 TebLocalPlannerROS:
   odom_topic: odom
   map_frame: map
 
   max_vel_x: 0.25
-  # Day hoc: uu tien di tien — han che lui
+  # Teaching setup: prefer forward motion — limit reversing
   max_vel_x_backwards: 0.0
   max_vel_y: 0.0
   max_vel_theta: 0.9
@@ -18,7 +18,7 @@ TebLocalPlannerROS:
   wheelbase: 0.0
   cmd_angle_instead_rotvel: false
 
-  # ICR dùng circular r=0.26; lab ≈ circumscribed ~0.14
+  # ICR uses circular r=0.26; lab robot ≈ circumscribed ~0.14
   footprint_model:
     type: "circular"
     radius: 0.12
@@ -43,7 +43,7 @@ TebLocalPlannerROS:
   free_goal_vel: false
 
   min_obstacle_dist: 0.04
-  # ~r_robot + lề (ICR: 0.26+0.07≈0.33; lab: 0.12+0.06)
+  # ~r_robot + margin (ICR: 0.26+0.07≈0.33; lab: 0.12+0.06)
   inflation_dist: 0.18
   include_costmap_obstacles: true
   costmap_obstacles_behind_robot_dist: 1.0
@@ -57,9 +57,9 @@ TebLocalPlannerROS:
   weight_max_vel_theta: 1
   weight_acc_lim_x: 1
   weight_acc_lim_theta: 1
-  # Diff-drive: NH bắt buộc (ICR omni để 0)
+  # Diff-drive: non-holonomic constraint (NH) required (ICR omni sets 0)
   weight_kinematics_nh: 1000
-  # Cao = phat manh khi di lui (truoc day = 1 → TEB hay chon lui)
+  # High = strongly penalizes reversing (it used to be 1 → TEB often chose to reverse)
   weight_kinematics_forward_drive: 1000
   weight_kinematics_turning_radius: 1
   weight_optimaltime: 1.0

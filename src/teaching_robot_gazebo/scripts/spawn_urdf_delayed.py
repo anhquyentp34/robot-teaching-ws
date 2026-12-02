@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Spawn URDF vào Gazebo sau delay; copy param nguồn -> robot_description (cho gazebo_ros_control)."""
+"""Spawn a URDF into Gazebo after a delay; copy the source param -> robot_description (for gazebo_ros_control)."""
 from __future__ import annotations
 
 import subprocess

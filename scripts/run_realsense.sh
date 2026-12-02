@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Chạy driver thật realsense2_camera (D436 / D435 cùng form).
+# Run the real realsense2_camera driver (D436 / D435 share the same form factor).
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -10,22 +10,22 @@ if [[ -z "${ROS_PACKAGE_PATH:-}" ]] || ! echo "$ROS_PACKAGE_PATH" | grep -q "$RE
     # shellcheck source=/dev/null
     source "$REPO_ROOT/env.sh"
   else
-    echo "Thiếu env.sh — chạy ./scripts/setup_noetic.sh rồi source env.sh" >&2
+    echo "env.sh missing — run ./scripts/setup_noetic.sh and then source env.sh" >&2
     exit 1
   fi
 fi
 
 if ! rospack find realsense2_camera >/dev/null 2>&1; then
-  echo "Thiếu gói realsense2_camera. Cài:" >&2
+  echo "Missing package realsense2_camera. Install it with:" >&2
   echo "  sudo apt install ros-noetic-realsense2-camera ros-noetic-realsense2-description" >&2
   exit 1
 fi
 
-# In cảnh báo SDK nếu phát hiện bản cũ (D436 cần ≥ 2.57.7).
+# Print an SDK warning if an old version is detected (D436 needs ≥ 2.57.7).
 LRS_VER="$(dpkg-query -W -f='${Version}' ros-noetic-librealsense2 2>/dev/null || true)"
 if [[ -n "$LRS_VER" ]]; then
   echo "[info] ros-noetic-librealsense2 = $LRS_VER"
-  echo "[info] D436 cần librealsense ≥ 2.57.7; D435/D435i chạy được với 2.50."
+  echo "[info] D436 needs librealsense ≥ 2.57.7; D435/D435i work with 2.50."
 fi
 
 EXTRA=()
@@ -34,5 +34,5 @@ while [[ $# -gt 0 ]]; do
   shift
 done
 
-echo "Launch realsense_d436.launch (driver thật) ..."
+echo "Launching realsense_d436.launch (real driver) ..."
 exec roslaunch robot_thi_nghiem_description realsense_d436.launch "${EXTRA[@]}"

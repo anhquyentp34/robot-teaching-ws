@@ -1,5 +1,5 @@
-# View mặc định để quay video demo (lưu 2026-11-30 từ phiên GUI hiện tại).
-# Không đổi caster/mesh. RViz load robot_thi_nghiem_sensors.rviz; Gazebo lấy từ floor.world <gui>.
+# Default views for recording the demo video (saved 2026-11-30 from the GUI session at that time).
+# Does not change casters/meshes. RViz loads robot_thi_nghiem_sensors.rviz; Gazebo takes it from floor.world <gui>.
 
 gazebo_user_camera:
   topic: /gazebo/robot_thi_nghiem_floor/user_camera/pose

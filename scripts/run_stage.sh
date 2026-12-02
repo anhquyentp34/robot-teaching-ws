@@ -35,7 +35,7 @@ if [[ ! "$STAGE" =~ ^[123]$ ]]; then
   exit 2
 fi
 if ((USE_REALSENSE)) && [[ "$STAGE" != "3" ]]; then
-  echo "--use-realsense chỉ dùng với stage 3" >&2
+  echo "--use-realsense can only be used with stage 3" >&2
   exit 2
 fi
 if [[ "$WORLD" != "default" && "$WORLD" != "lab_arena" && "$WORLD" != "lab_arena_obstacles" ]]; then
@@ -62,7 +62,7 @@ URDF="$REPO_ROOT/src/robot_thi_nghiem_description/urdf/robot_thi_nghiem_gazebo_s
 SDF="$REPO_ROOT/src/robot_thi_nghiem_description/urdf/robot_thi_nghiem_gazebo_stage${STAGE}${MODEL_SUFFIX}.sdf"
 if [[ ! -f "$URDF" || ! -f "$SDF" ]]; then
   if ((USE_REALSENSE)); then
-    echo "Thiếu model stage3_realsense. Chạy:" >&2
+    echo "Missing stage3_realsense model. Run:" >&2
     echo "  python3 src/robot_thi_nghiem_description/scripts/build_gazebo_urdf.py --all" >&2
   else
     echo "Generated URDF/SDF missing for stage $STAGE. Run ./scripts/setup_noetic.sh" >&2
@@ -108,7 +108,7 @@ fi
 
 LAUNCH_EXTRA=()
 if [[ "$WORLD" == "lab_arena" || "$WORLD" == "lab_arena_obstacles" ]]; then
-  # Đọc spawn từ yaml tương ứng (nguồn sự thật).
+  # Read the spawn pose from the matching yaml (source of truth).
   if [[ "$WORLD" == "lab_arena_obstacles" ]]; then
     ARENA_YAML="$PKG_DESC/config/arena_obstacles.yaml"
   else
@@ -135,7 +135,7 @@ echo "Note: in Gazebo GUI, Space = pause (sim clock stops → RViz may look froz
 echo "Motion demo (after spawn): rosrun robot_thi_nghiem_description demo_motion_script.py"
 echo "Or: ./scripts/run_demo.sh"
 if ((USE_REALSENSE)); then
-  echo "RealSense: driver USB thật (realsense2_camera). D436 cần librealsense ≥ 2.57.7."
+  echo "RealSense: real USB driver (realsense2_camera). D436 needs librealsense ≥ 2.57.7."
 fi
 
 exec roslaunch robot_thi_nghiem_description gazebo.launch \

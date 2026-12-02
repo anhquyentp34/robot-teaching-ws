@@ -1,5 +1,5 @@
-# GlobalPlanner — ý ICR2026 (Dijkstra + cost_factor mềm hơn), giữ lethal chuẩn 253.
-# use_grid_path: true vẫn cần trên GT map lab (tránh NO PATH GradientPath).
+# GlobalPlanner — based on the ICR2026 idea (Dijkstra + softer cost_factor), keeping the standard lethal cost 253.
+# use_grid_path: true is still needed on the lab GT map (avoids NO PATH from GradientPath).
 GlobalPlanner:
   allow_unknown: true
   default_tolerance: 0.10

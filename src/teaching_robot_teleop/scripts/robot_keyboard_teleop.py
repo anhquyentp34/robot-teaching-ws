@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Teleop bàn phím chung cho workspace giảng dạy (diff + omni): publish geometry_msgs/Twist.
+Shared keyboard teleop for the teaching workspace (diff + omni): publishes geometry_msgs/Twist.
 
-- Diff: W/S tiến-lùi, A/D quay (bỏ qua linear.y trên robot).
-- Omni: thêm Q/E strafe (linear.y).
-- pynput: không cần focus terminal.
+- Diff: W/S forward-back, A/D rotate (linear.y is ignored by the robot).
+- Omni: adds Q/E strafe (linear.y).
+- pynput: no terminal focus needed.
 
-Cài pynput: pip3 install --user pynput
+Install pynput: pip3 install --user pynput
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from geometry_msgs.msg import Twist
 try:
     from pynput.keyboard import Key, Listener
 except ImportError as exc:
-    raise RuntimeError("Cần pynput: pip3 install --user pynput") from exc
+    raise RuntimeError("pynput is required: pip3 install --user pynput") from exc
 
 
 def _clamp(x: float, lo: float, hi: float) -> float:
@@ -87,8 +87,8 @@ class RobotKeyboardTeleop:
             self._max_wz,
         )
         rospy.loginfo(
-            "Phím: W/S tiến/lùi, Q/E trái/phải (strafe omni), A/D quay, Space dừng, Esc thoát"
-            + ("; mũi tên: lên/xuống vx, trái/phải wz" if self._use_arrows else "")
+            "Keys: W/S forward/back, Q/E left/right (omni strafe), A/D rotate, Space stop, Esc quit"
+            + ("; arrow keys: up/down vx, left/right wz" if self._use_arrows else "")
         )
 
     def _recompute_targets(self):

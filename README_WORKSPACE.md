@@ -1,75 +1,75 @@
 # Robot Teaching Workspace
 
-Workspace giảng dạy robot gồm **hai lớp độc lập**:
+Robot teaching workspace made of **two independent layers**:
 
-| Lớp | Robot | Môi trường |
+| Layer | Robot | Environment |
 |-----|-------|------------|
 | **ROS Noetic (host)** | Diff-drive + Omni 4WD | Ubuntu 20.04 / Gazebo 11 |
 | **ROS 2 Humble (Docker)** | Yahboom ROSMASTER X3 mecanum | Container Jammy + Gazebo Fortress |
 
 ---
 
-# Phần A — ROSMASTER X3 (ROS 2 / Docker)
+# Part A — ROSMASTER X3 (ROS 2 / Docker)
 
-Simulator mecanum từ [AIRclub-UdeSA/yahboom_rosmaster](https://github.com/AIRclub-UdeSA/yahboom_rosmaster). Host Ubuntu 20.04 không cài Humble native — chạy qua Docker.
+Mecanum simulator from [AIRclub-UdeSA/yahboom_rosmaster](https://github.com/AIRclub-UdeSA/yahboom_rosmaster). The Ubuntu 20.04 host does not have Humble installed natively — it runs through Docker.
 
-## Vị trí
+## Location
 
 ```
-<thư mục repo bạn vừa clone>/yahboom_rosmaster/
+<directory of the repo you just cloned>/yahboom_rosmaster/
 ```
 
-## Chạy nhanh
+## Quick start
 
 ```bash
-cd <thư mục repo bạn vừa clone>/yahboom_rosmaster/dockerfiles
+cd <directory of the repo you just cloned>/yahboom_rosmaster/dockerfiles
 
-./container.sh start          # tạo/khởi động container (một lần)
-./container.sh build          # rosdep + colcon (đã chạy lần đầu)
+./container.sh start          # create/start the container (once)
+./container.sh build          # rosdep + colcon (already run the first time)
 ./container.sh sim            # Gazebo Fortress + RViz
-# terminal khác:
-./container.sh teleop         # lái mecanum: W/S tiến-lùi, Q/E strafe, A/D quay
+# in another terminal:
+./container.sh teleop         # drive the mecanum robot: W/S forward-back, Q/E strafe, A/D rotate
 
-./container.sh sim-headless   # không GUI
-./container.sh stop           # dừng container (giữ lại image/deps)
-./container.sh doctor         # kiểm tra GPU / X11
+./container.sh sim-headless   # no GUI
+./container.sh stop           # stop the container (keeps image/deps)
+./container.sh doctor         # check GPU / X11
 ```
 
-Topic lệnh: `/cmd_vel` (holonomic: `linear.x`, `linear.y`, `angular.z`).
+Command topic: `/cmd_vel` (holonomic: `linear.x`, `linear.y`, `angular.z`).
 
 Teleop:
-- Focus **terminal teleop** khi bấm phím (không phải cửa sổ Gazebo/RViz).
-- Trong Gazebo GUI, **Space = PAUSE** — sim đứng hình, robot sẽ không chạy.
-- `teleop_twist_keyboard` cũ không strafe trừ khi giữ **Shift**; `./container.sh teleop` dùng teleop holonomic WASD/QE.
+- Keep focus on the **teleop terminal** when pressing keys (not the Gazebo/RViz window).
+- In the Gazebo GUI, **Space = PAUSE** — the sim freezes and the robot will not move.
+- The stock `teleop_twist_keyboard` does not strafe unless you hold **Shift**; `./container.sh teleop` uses a holonomic WASD/QE teleop.
 
-World khác:
+Other worlds:
 
 ```bash
 ./container.sh enter
-# trong container:
+# inside the container:
 source /opt/ros/humble/setup.bash && source install/setup.bash
 ros2 launch yahboom_rosmaster_bringup rosmaster_x3_sim.launch.py world:=cafe.world
-# hoặc maze: world:=laberinto_simple.world
+# or the maze: world:=laberinto_simple.world
 ```
 
-Ghi chú host:
-- Docker Snap trên máy này cần `--runtime=nvidia` (đã chỉnh trong `dockerfiles/container.sh`).
-- Nếu RViz báo `jump back in time` / model robot nhấp nháy: đang có **hai** sim chồng nhau. `Ctrl+C` rồi chạy lại `./container.sh sim` (script sẽ dọn process cũ), hoặc `./container.sh stop && ./container.sh start` rồi `sim` lại.
+Host notes:
+- Snap Docker on this machine needs `--runtime=nvidia` (already set in `dockerfiles/container.sh`).
+- If RViz reports `jump back in time` or the robot model flickers: **two** sims are running on top of each other. Press `Ctrl+C` and run `./container.sh sim` again (the script cleans up old processes), or run `./container.sh stop && ./container.sh start` and then `sim` again.
 
-Chi tiết: `yahboom_rosmaster/README.md` và `yahboom_rosmaster/dockerfiles/README.md`.
+Details: `yahboom_rosmaster/README.md` and `yahboom_rosmaster/dockerfiles/README.md`.
 
 ---
 
-# Phần B — Diff / Omni (ROS Noetic / host)
+# Part B — Diff / Omni (ROS Noetic / host)
 
-Minh họa điều khiển bằng bàn phím hai **mô hình thật** đang dùng trong nghiên cứu:
+Keyboard-control demo for two **real robot models** used in research:
 
-| Robot | Package mô hình | Teleop |
+| Robot | Model package | Teleop |
 |-------|-----------------|--------|
-| **2 bánh vi sai** | `robot_description` (`robot.urdf.xacro`) | `teaching_robot_teleop` |
-| **4 bánh omni** | `x_omni4wd_description` | `teaching_robot_teleop` |
+| **2-wheel differential drive** | `robot_description` (`robot.urdf.xacro`) | `teaching_robot_teleop` |
+| **4-wheel omni** | `x_omni4wd_description` | `teaching_robot_teleop` |
 
-## Yêu cầu
+## Requirements
 
 ```bash
 sudo apt install ros-noetic-gazebo-ros-pkgs ros-noetic-gazebo-ros-control \
@@ -77,57 +77,57 @@ sudo apt install ros-noetic-gazebo-ros-pkgs ros-noetic-gazebo-ros-control \
   ros-noetic-joint-state-controller ros-noetic-robot-state-publisher \
   ros-noetic-xacro ros-noetic-joint-state-publisher
 
-# Bàn phím toàn cục (không cần focus terminal)
+# Global keyboard capture (no terminal focus needed)
 pip3 install --user pynput
 ```
 
 ## Build
 
 ```bash
-cd <thư mục repo bạn vừa clone>
+cd <directory of the repo you just cloned>
 catkin_make
 source devel/setup.bash
 ```
 
-## Chạy — một lệnh (Gazebo + robot + bàn phím)
+## Run — one command (Gazebo + robot + keyboard)
 
 ```bash
-cd <thư mục repo bạn vừa clone> && source devel/setup.bash
+cd <directory of the repo you just cloned> && source devel/setup.bash
 
-# Robot 2 bánh vi sai
+# 2-wheel differential-drive robot
 roslaunch teaching_robot_gazebo diffbot_keyboard.launch
 
-# Robot 4 bánh omni
+# 4-wheel omni robot
 roslaunch teaching_robot_gazebo omni4wd_keyboard.launch
 
-# CẢ HAI robot cùng lúc — một bàn phím, so sánh diff vs omni
+# BOTH robots at once — one keyboard, compare diff vs omni
 roslaunch teaching_robot_gazebo both_robots_keyboard.launch
 ```
 
-Tắt teleop trong launch (chỉ xem sim): `start_teleop:=false`
+Disable teleop in the launch file (view the sim only): `start_teleop:=false`
 
-**Demo 2 robot:** diff ở `(0, -2)`, omni ở `(0, 2)`. Spawn **tuần tự** (~3 s diff, ~8 s omni); đợi **~13 s** rồi bấm phím. Cùng `/cmd_vel` — **Q/E** chỉ omni strafe.
+**Two-robot demo:** diff at `(0, -2)`, omni at `(0, 2)`. They spawn **sequentially** (~3 s diff, ~8 s omni); wait **~13 s** before pressing keys. Both use the same `/cmd_vel` — **Q/E** only strafes the omni robot.
 
-### Phím (`robot_keyboard_teleop.py`)
+### Keys (`robot_keyboard_teleop.py`)
 
-- `W/S` — tiến / lùi (chỉ `vx`; `wz` bị ép về 0 — diff không cong)
-- `Q/E` — strafe trái / phải (chỉ omni, `linear.y`)
-- `A/D` — quay tại chỗ (chỉ `wz`; `vx`/`vy` bị ép về 0)
-- Mũi tên: lên/xuống vx, trái/phải wz
-- `Space` — dừng | `Esc` — thoát
+- `W/S` — forward / backward (`vx` only; `wz` is forced to 0 — the diff robot does not curve)
+- `Q/E` — strafe left / right (omni only, `linear.y`)
+- `A/D` — rotate in place (`wz` only; `vx`/`vy` are forced to 0)
+- Arrow keys: up/down change vx, left/right change wz
+- `Space` — stop | `Esc` — quit
 
-## Bàn phím không cần focus terminal
+## Keyboard without terminal focus
 
-Teleop dùng **`pynput`** — click sang cửa sổ Gazebo vẫn lái được.
+Teleop uses **`pynput`** — you can click into the Gazebo window and still drive.
 
-Chạy teleop riêng (tùy chọn):
+Run teleop separately (optional):
 
 ```bash
 roslaunch teaching_robot_gazebo diffbot_keyboard.launch start_teleop:=false
 rosrun teaching_robot_teleop robot_keyboard_teleop.py
 ```
 
-## Cấu trúc
+## Structure
 
 ```
 robot-teaching-ws/
@@ -141,14 +141,14 @@ robot-teaching-ws/
 │   ├── robot_description/          # Diff-drive (Kinect + Hokuyo URDF)
 │   ├── x_omni4wd_description/      # Omni 4WD + mesh STL
 │   ├── x_omni4wd_control/          # cmd_vel_to_omni_wheels + controllers
-│   ├── teaching_robot_teleop/      # robot_keyboard_teleop.py (pynput, chung)
-│   └── teaching_robot_gazebo/      # Launch + world sàn giảng dạy
+│   ├── teaching_robot_teleop/      # robot_keyboard_teleop.py (pynput, shared)
+│   └── teaching_robot_gazebo/      # Launch files + teaching floor world
 ├── build/ devel/                   # catkin (Noetic)
 └── README.md
 ```
 
-## Ghi chú giảng dạy
+## Teaching notes
 
-- **Diff** trong workspace giảng dạy: lidar Gazebo **tắt mặc định** (`enable_lidar:=false`); vẫn giữ mesh lidar trên thân. Bật lại: `enable_lidar:=true` trong launch.
-- **Omni**: `gazebo_ros_control` + Jacobian X-drive (`cmd_vel_to_omni_wheels.py`) — thêm `linear.y` (strafe).
-- Không copy `diffbot_gazebo` (2.3 GB world) — dùng `teaching_floor.world` nhẹ.
+- **Diff** in the teaching workspace: the Gazebo lidar is **disabled by default** (`enable_lidar:=false`); the lidar mesh is still kept on the body. To re-enable it, set `enable_lidar:=true` in the launch file.
+- **Omni**: `gazebo_ros_control` + Jacobian X-drive (`cmd_vel_to_omni_wheels.py`) — adds `linear.y` (strafe).
+- `diffbot_gazebo` (a 2.3 GB world) is not copied — the lightweight `teaching_floor.world` is used instead.
