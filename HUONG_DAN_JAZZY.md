@@ -73,7 +73,7 @@ Lưu ý world `lab_arena_obstacles`: hộp `obs_small_4` nằm tại (1.55, 0.35
 | `default` | `worlds/floor.sdf` (sàn + vật cản mẫu) | bài 1–3 |
 
 Đổi kích thước sân → sửa yaml rồi `python3 src/robot_thi_nghiem_description/scripts/build_world.py`
-(xem `--help`; file `.sdf` sinh ra được commit sẵn nên đồng nghiệp không cần chạy lại).
+(xem `--help`; file `.sdf` sinh ra được commit sẵn nên người dùng không cần chạy lại).
 
 ## 4. Khác biệt so với Noetic
 
@@ -102,7 +102,7 @@ Kiểm thử tự động trong Docker `ros:jazzy` (Ubuntu 24.04, ROS 2 Jazzy, G
 - Nav2 + RPP: đích (1.5, 0.33) trong hành lang dưới của `lab_arena` → **SUCCEEDED**; đích (1.25, 0.33) trong `lab_arena_obstacles` → **SUCCEEDED**.
 - RViz2: 5 file `.rviz` nạp không lỗi plugin/YAML (trên Xvfb).
 - Chưa kiểm: cửa sổ Gazebo GUI + RViz2 trên màn hình thật, GPU thật, `setup_jazzy.sh` bước apt (script chỉ kiểm cú pháp), DWB chưa ổn.
-  Hãy báo lại nếu máy của đồng nghiệp lỗi ở các phần này.
+  Nếu gặp lỗi ở các phần này trên máy của bạn, hãy mở issue trên GitHub kèm log và cấu hình máy.
 
 ## 6. Xử lý sự cố
 

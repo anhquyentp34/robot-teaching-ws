@@ -6,7 +6,7 @@ cùng sân lab 2×2 m, cùng 5 bài lab (CAD → diff-drive → sensor → mappi
 
 Hướng dẫn đầy đủ: **[`HUONG_DAN_JAZZY.md`](HUONG_DAN_JAZZY.md)**.
 
-## Chạy nhanh (đồng nghiệp trên Ubuntu 24.04)
+## Chạy nhanh (máy mới Ubuntu 24.04)
 
 ```bash
 git clone -b jazzy https://github.com/anhquyentp34/robot-teaching-ws.git

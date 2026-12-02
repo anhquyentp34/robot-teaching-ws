@@ -4,7 +4,7 @@
   python3 scripts/build_world.py
   python3 scripts/build_world.py --yaml config/arena_obstacles.yaml --out worlds/lab_arena_obstacles.sdf
 
-World sinh ra được commit (đồng nghiệp không cần chạy lại) — chỉ chạy khi đổi arena.yaml.
+World sinh ra được commit (người dùng không cần chạy lại) — chỉ chạy khi đổi arena.yaml.
 """
 from __future__ import annotations
 
